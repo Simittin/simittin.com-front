@@ -23,7 +23,7 @@ Tek sayfa üzerinde aşağı doğru akan kişisel portfolyo için kurallar. Sayf
 
 ## Üç ilke
 
-- **Önce siyah beyaz.** Bir bölümün en az dörtte üçü `zemin` ve `murekkep` olarak kalır. Tek istisna `nar` zeminli İletişim bölümüdür.
+- **Önce siyah beyaz.** Bir bölümün en az dörtte üçü `zemin` ve `murekkep` olarak kalır. Renk hiçbir bölümde zemin olmaz.
 - **Renk çift gelir ve uyumsuzdur.** Her bölüm kendi rengini ve aykırı eşini kullanır. Üçüncü bir renk ekleme.
 - **Hareket bir şeye cevap verir.** Kaydırmaya, imlece veya bölümün görünmesine. Kendi kendine sonsuza dek dönen bir şey olmaz.
 
@@ -34,7 +34,7 @@ Tek sayfa üzerinde aşağı doğru akan kişisel portfolyo için kurallar. Sayf
 | Giriş | siyah | `nar` | `kobalt` |
 | Ben kimim | beyaz | `cimen` | `limon` |
 | İşler | siyah | `kobalt` | `limon` |
-| İletişim | `nar` | `kobalt` | `murekkep` |
+| İletişim | beyaz | `nar` | `kobalt` |
 
 Zemini bölüme `data-theme="siyah"` veya `data-theme="beyaz"` vererek seç. İki komşu bölüm aynı zeminde olmasın. `Serit` Giriş'in devamı sayılır ve bütün renkleri birden taşıyan tek parçadır.
 
@@ -45,7 +45,7 @@ Renkler düz ve dolu bloklar olarak girer. Gradyan, gölge ve yarı saydam renk 
 ## Yazı
 
 - Başlıklar Anybody ile, gerisi Hanken Grotesk ile yazılır.
-- Anybody'nin harf genişliği değişir. Genişliği `font-variation-settings: "wdth" 50` ile `150` arasında ver.
+- Anybody'nin harf genişliği değişir. Genişliği 50 ile 150 arasında tam sayı ver; hareket eden yazıda `--gen` değişkenini kullan. Küsuratlı değer her karede yeni font ürettirir ve sayfayı takar.
 - Dar harf dinlenen, geniş harf seçili demektir. Menüde, düğmede ve proje adında bu anlam aynıdır.
 - `dev` stilini sayfada iki kez kullan: Giriş'teki isim ve İletişim'deki çağrı.
 - Dev yazının yanındaki blok düz renk değil kare dokusudur (`kareler`): harflerin yanında dolu, uzaklaştıkça küçülür, imlecin altında tersine döner. Bölümün iki renginden başkasını kullanmaz.
@@ -65,6 +65,7 @@ Beş hareket var, yenisini eklemeden önce bunlardan birini kullan.
 
 - Esneyen yazı komşularını oynatmaz: satırın eni ve boyu animasyon boyunca aynı kalır.
 - Telefonda dev harfler parmakla esner, kaydırmayla değil. Proje satırı ekranın ortasına gelince seçilir.
+- Kaydırırken veya imleçle hareket eden parça kendi katmanında olsun (`will-change:transform`) ve yalnızca `transform` ile oynasın; yoksa her karede sayfa yeniden çizilir.
 - Süre olarak yalnızca `sure-kisa`, `sure-orta` ve `sure-uzun`, eğri olarak `egri` kullan.
 - Zıplama, dönme ve bulanıklık yok.
 - Cihazında hareketi azalt ayarı açık olanlar aynı sayfayı son haliyle, hareketsiz görür.

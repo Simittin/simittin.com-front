@@ -10,10 +10,11 @@
   function kareler(blok, cift) {
     var tuval = document.createElement('canvas'), c = tuval.getContext('2d');
     blok.appendChild(tuval);
-    var en = 0, boy = 0, raf = 0, onceki = 0, x = 0, y = 0, hx = 0, hy = 0, guc = 0, hguc = 0, halka = null;
+    var en = 0, boy = 0, renk = '', es = '', raf = 0, onceki = 0, x = 0, y = 0, hx = 0, hy = 0, guc = 0, hguc = 0, halka = null;
+    function piksel(v) { var d = window.devicePixelRatio || 1; return Math.round(v * d) / d; }
     function ciz(t) {
-      var s = getComputedStyle(blok), renk = s.getPropertyValue(cift ? '--es' : '--renk'), es = s.getPropertyValue(cift ? '--renk' : '--es');
-      var satir = Math.max(2, Math.round(boy / 24)), h = boy / satir, sutun = Math.max(1, Math.round(en / h)), w = en / sutun;
+      var ana = new Path2D(), diger = new Path2D();
+      var satir = Math.max(3, Math.round(boy / (boy < 100 ? 16 : 24))), h = boy / satir, sutun = Math.max(1, Math.round(en / h)), w = en / sutun;
       var yari = Math.max(boy * 0.55, 36), r = halka ? (t - halka.t) / 900 * halka.son : 0;
       c.clearRect(0, 0, en, boy);
       for (var i = 0; i < sutun; i++) for (var j = 0; j < satir; j++) {
@@ -21,14 +22,19 @@
         var d = Math.hypot(mx - x, my - y) / yari, e = guc * Math.exp(-d * d);
         if (halka) { var k = (Math.hypot(mx - halka.x, my - halka.y) - r) / (boy * 0.3); e = Math.max(e, Math.exp(-k * k)); }
         b += (1 - 2 * b) * e;
-        c.fillStyle = e > 0.5 ? es : renk;
-        c.fillRect(mx - w * b / 2, my - h * b / 2, w * b + 0.5, h * b + 0.5);
+        // Hücreyi ve payı ekran pikseline oturt, kareler arası çizgiler eşit kalsın
+        var sol = piksel(i * w), ust = piksel(j * h), px = piksel(w * (1 - b) / 2), py = piksel(h * (1 - b) / 2);
+        (e > 0.5 ? diger : ana).rect(sol + px, ust + py, piksel((i + 1) * w) - sol - 2 * px, piksel((j + 1) * h) - ust - 2 * py);
       }
+      c.fillStyle = renk; c.fill(ana);
+      c.fillStyle = es; c.fill(diger);
     }
     function boyutla() {
       var d = window.devicePixelRatio || 1;
       en = blok.clientWidth; boy = blok.clientHeight;
       if (!en || !boy) return;
+      var s = getComputedStyle(blok);
+      renk = s.getPropertyValue(cift ? '--es' : '--renk'); es = s.getPropertyValue(cift ? '--renk' : '--es');
       tuval.width = Math.round(en * d); tuval.height = Math.round(boy * d);
       c.setTransform(d, 0, 0, d, 0, 0);
       ciz(performance.now());
@@ -88,7 +94,7 @@
       return { grup: grup, dizi: dizi, L: 0, doku: kareler(blok, s % 2) };
     });
     var boy = 160, raf = 0, onceki = 0, isaret = null, basla = 0, supur = 0;
-    var hazir = false, istendi = false, gorundu = false, sonEn = 0, sonBoy = 0, birak = 0;
+    var hedefEski = false, hazir = false, istendi = false, gorundu = false, sonEn = 0, sonBoy = 0, birak = 0;
 
     // Harfin 1px yazı boyundaki eni, ölçülmüş örneklerin arasından
     function enAl(o, w) {
@@ -106,7 +112,8 @@
       }
       return ham.map(function (h) { return kis(h + d, 50, 150); });
     }
-    function yaz(o, w) { o.el.style.setProperty('--w', w.toFixed(2)); }
+    // Tam sayı: tarayıcı her küsuratlı genişlik için yeni font üretir, tam sayılar önbellekten gelir
+    function yaz(o, w) { w = Math.round(w); if (w !== o.yazili) { o.yazili = w; o.el.style.setProperty('--w', w); } }
     function dinlen() { gruplar.forEach(function (g) { g.grup.style.width = ''; }); harfler.forEach(function (o) { o.w = o.h = o.dinlen; yaz(o, o.w); }); }
 
     function olc() {
@@ -114,7 +121,7 @@
       el.style.fontSize = '200px';
       harfler.forEach(function (o) { o.en = []; });
       ORNEK.forEach(function (w) {
-        harfler.forEach(function (o) { o.el.style.setProperty('--w', w); });
+        harfler.forEach(function (o) { yaz(o, w); });
         harfler.forEach(function (o) { o.en.push(o.el.getBoundingClientRect().width / 200); });
       });
       gruplar.forEach(function (g) { g.L = g.dizi.reduce(function (t, o) { return t + enAl(o, o.dinlen); }, 0); });
@@ -170,8 +177,9 @@
       if (supur) {
         var p = (t - supur) / 900;
         if (p >= 1) { supur = 0; isaret = null; } else { isaret = el.clientWidth * (p * 1.2 - 0.1); surer = true; }
-        hedefle();
+        hedefEski = true;
       }
+      if (hedefEski && !basla) { hedefEski = false; hedefle(); }
       // Süreye bağlı yumuşatma: 60 ve 120 Hz ekranda aynı hız
       var k = 1 - Math.exp(-dt / (basla ? 150 : 110));
       harfler.forEach(function (o) {
@@ -186,7 +194,7 @@
     function uyan() {
       if (!hazir || !gorundu) return;
       if (azalt.matches) { cancelAnimationFrame(raf); raf = 0; basla = supur = 0; isaret = null; dinlen(); return; }
-      if (!basla) hedefle();
+      hedefEski = true;
       if (!raf) raf = requestAnimationFrame(kare);
     }
     function ac() {
@@ -293,13 +301,14 @@
     el.innerHTML = '<div class="iz"><div class="kutu"><span></span></div></div><div class="ok"><svg viewBox="0 0 26 26"><path d="M2 2 L23 10 L13 13 L10 23 Z"/></svg></div>';
     document.body.appendChild(el);
     var ok = el.querySelector('.ok'), iz = el.querySelector('.iz'), kutu = el.querySelector('.kutu'), yazi = el.querySelector('span');
-    var x = 0, y = 0, ix = 0, iy = 0, raf = 0, acik = false;
+    var x = 0, y = 0, ix = 0, iy = 0, raf = 0, acik = false, sonHedef = null;
     function etiket(t) {
       if (t) yazi.textContent = t;
       el.classList.toggle('yazili', !!t);
     }
     function bak(h) {
-      if (!h || !kok.contains(h)) return;
+      if (!h || h === sonHedef || !kok.contains(h)) return;
+      sonHedef = h;
       var alan = h.closest('.pf-bolum,.pf-serit,.pf-menu') || kok, tema = h.closest('[data-theme]'), s = getComputedStyle(alan);
       el.setAttribute('data-theme', tema ? tema.getAttribute('data-theme') : 'beyaz');
       el.style.setProperty('--imlec', s.getPropertyValue('--imlec').trim() || 'var(--limon)');
@@ -418,32 +427,37 @@
     function guncelle() {
       bekliyor = false;
       var H = boyut(), T = ust(), y = kaydiran ? kaydiran.scrollTop : window.scrollY, fark = y - onceki; onceki = y;
-      bolumler.forEach(function (b) {
-        var r = b.getBoundingClientRect(), t = r.top - T;
+      // Önce bütün ölçümler, sonra yazmalar: araya yazma girerse tarayıcı her ölçümde yerleşimi yeniden hesaplar
+      var yerler = bolumler.map(function (b) { return b.getBoundingClientRect(); });
+      var f = foto && foto.getBoundingClientRect(), linkYer = linkler.map(function (l) { return l.b && l.b.getBoundingClientRect(); });
+      var seritYer = seritler.map(function (s) { return s.el.getBoundingClientRect(); });
+      var satirYer = dokunmatik.matches ? satirlar.map(function (a) { return a.getBoundingClientRect(); }) : [];
+      var sonda = kaydiran ? y + H >= kaydiran.scrollHeight - 2 : y + H >= document.documentElement.scrollHeight - 2;
+      bolumler.forEach(function (b, s) {
         var perde = b.lastElementChild;
         if (perde && perde.className === 'pf-perde') {
-          var p = kis((H - t) / (H * 0.8), 0, 1);
-          Array.from(perde.children).forEach(function (i, n) { i.style.setProperty('--acik', (1 - kis((p - PAY[n]) / 0.7, 0, 1)).toFixed(3)); });
+          var p = kis((H - yerler[s].top + T) / (H * 0.8), 0, 1);
+          if (p === perde.__p) return;
+          perde.__p = p;
+          Array.from(perde.children).forEach(function (i, n) { i.style.transform = 'scaleY(' + (1 - kis((p - PAY[n]) / 0.7, 0, 1)).toFixed(3) + ')'; });
         }
       });
-      if (foto) { var f = foto.getBoundingClientRect(); foto.style.setProperty('--kayma', azalt.matches ? 0.5 : (1 - kis((f.top - T + f.height) / (H + f.height), 0, 1)).toFixed(3)); }
-      if (fark) seritler.forEach(function (s) { var r = s.el.getBoundingClientRect(); if (r.bottom > T && r.top < T + H) s.api.it(fark * 0.05); });
-      if (dokunmatik.matches) satirlar.forEach(function (a) { var r = a.getBoundingClientRect(), o = T + H * 0.5; a.classList.toggle('secili', r.top <= o && r.bottom > o); });
+      if (foto) { foto.style.setProperty('--kayma', azalt.matches ? 0.5 : (1 - kis((f.top - T + f.height) / (H + f.height), 0, 1)).toFixed(3)); }
+      if (fark) seritler.forEach(function (s, i) { var r = seritYer[i]; if (r.bottom > T && r.top < T + H) s.api.it(fark * 0.05); });
+      satirYer.forEach(function (r, i) { var a = satirlar[i], o = T + H * 0.5; a.classList.toggle('secili', r.top <= o && r.bottom > o); });
       if (menu) {
         var aktif = 0;
-        linkler.forEach(function (l, i) { if (l.b && l.b.getBoundingClientRect().top - T <= 65) aktif = i; });
-        var sonda = kaydiran ? y + H >= kaydiran.scrollHeight - 2 : y + H >= document.documentElement.scrollHeight - 2;
+        linkler.forEach(function (l, i) { if (l.b && linkYer[i].top - T <= 65) aktif = i; });
         if (sonda && linkler.length > 1 && y > 0) aktif = linkler.length - 1;
         linkler.forEach(function (l, i) {
           if (i === aktif) l.a.setAttribute('aria-current', 'true'); else l.a.removeAttribute('aria-current');
           if (!l.b) return;
-          var r = l.b.getBoundingClientRect();
+          var r = linkYer[i];
           l.a.style.setProperty('--ilerleme', i === aktif ? (sonda ? 1 : kis((T + 64 - r.top + 1) / r.height, 0.08, 1)).toFixed(3) : 0);
         });
         var alt = linkler[aktif] && linkler[aktif].b;
         if (alt) {
           menu.setAttribute('data-theme', alt.getAttribute('data-theme') || 'beyaz');
-          menu.style.setProperty('--menu-zemin', alt.classList.contains('pf-iletisim') ? 'var(--nar)' : 'var(--zemin)');
         }
       }
     }

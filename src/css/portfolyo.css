@@ -6,11 +6,15 @@
 .pf a{color:inherit}
 .pf :focus-visible{outline:3px solid var(--murekkep);outline-offset:4px}
 
+/* Harf genişliği tam sayı adımlarla değişir: her küsuratlı değer yeni bir font üretir ve kare düşürür.
+   Genişliği font-variation-settings ile değil --gen ile ver. */
+@property --gen{syntax:"<integer>";inherits:false;initial-value:100}
+
 /* Esneyen yazı: en geniş hali yer tutar, komşular kımıldamaz */
 .pf-esnek{display:inline-grid}
 .pf-esnek>span,.pf-esnek::after{grid-area:1/1;font-family:var(--font-baslik);font-weight:650;white-space:nowrap}
-.pf-esnek>span{font-variation-settings:"wdth" 82;transition:font-variation-settings var(--sure-kisa) var(--egri)}
-.pf-esnek::after{content:attr(data-yazi);visibility:hidden;font-variation-settings:"wdth" 125}
+.pf-esnek>span{--gen:82;transition:--gen var(--sure-kisa) var(--egri)}
+.pf-esnek::after{content:attr(data-yazi);visibility:hidden;--gen:125}
 
 /* Düğme */
 .pf-dugme{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 var(--bosluk-3);border:2px solid var(--murekkep);border-radius:var(--kose-duz);background:var(--murekkep);color:var(--zemin);font:600 17px/1.2 var(--font-metin);text-align:center;text-decoration:none;cursor:pointer;transition:color var(--sure-kisa) var(--egri),transform var(--sure-kisa) var(--egri)}
@@ -19,39 +23,39 @@
 .pf-dugme.cizgili,.pf a.pf-dugme.cizgili{background:var(--zemin);color:var(--murekkep)}
 .pf-fare .pf-dugme:hover,.pf-dugme:focus-visible,.pf-dugme.ustunde,.pf-fare a.pf-dugme:hover,.pf a.pf-dugme:focus-visible,.pf a.pf-dugme.ustunde{color:var(--renk-ustu-koyu)}
 .pf-fare .pf-dugme:hover::before,.pf-dugme:focus-visible::before,.pf-dugme.ustunde::before{transform:none}
-.pf-fare .pf-dugme:hover .pf-esnek>span,.pf-dugme:focus-visible .pf-esnek>span,.pf-dugme.ustunde .pf-esnek>span{font-variation-settings:"wdth" 125}
+.pf-fare .pf-dugme:hover .pf-esnek>span,.pf-dugme:focus-visible .pf-esnek>span,.pf-dugme.ustunde .pf-esnek>span{--gen:125}
 .pf-dugme:active{transform:scale(.97)}
 .pf .pf-dugme:active{color:var(--renk-ustu-koyu)}
 .pf-dugme:active::before{transform:none}
-.pf-dugme:active .pf-esnek>span{font-variation-settings:"wdth" 125}
+.pf-dugme:active .pf-esnek>span{--gen:125}
 
 /* Menü */
-.pf-menu{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:var(--bosluk-3);height:64px;padding:0 var(--kenar);background:var(--menu-zemin,var(--zemin));color:var(--murekkep);transition:background-color var(--sure-kisa) var(--egri),color var(--sure-kisa) var(--egri)}
+.pf-menu{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:var(--bosluk-3);height:64px;padding:0 var(--kenar);background:var(--zemin);color:var(--murekkep);transition:background-color var(--sure-kisa) var(--egri),color var(--sure-kisa) var(--egri)}
 .pf-menu .ad{font:700 17px/1.2 var(--font-baslik);text-decoration:none;white-space:nowrap}
 .pf-menu ul{display:flex;gap:var(--bosluk-2)}
 .pf-menu li a{position:relative;display:flex;align-items:center;height:44px;font-size:15px;text-decoration:none}
 .pf-menu li a::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:4px;background:var(--murekkep);transform:scaleX(var(--ilerleme,0));transform-origin:left}
 
 .pf-menu .pf-esnek{justify-items:center}
-.pf-menu .pf-esnek::after,.pf-fare .pf-menu li a:hover .pf-esnek>span,.pf-menu li a[aria-current] .pf-esnek>span{font-variation-settings:"wdth" 115}
+.pf-menu .pf-esnek::after,.pf-fare .pf-menu li a:hover .pf-esnek>span,.pf-menu li a[aria-current] .pf-esnek>span{--gen:115}
 
 /* Bölüm ve perde */
 .pf-bolum{position:relative;overflow:hidden;min-height:var(--pf-h,100svh);padding:var(--dikey) var(--kenar);background:var(--zemin);color:var(--murekkep);scroll-margin-top:64px;--renk:var(--nar);--es:var(--kobalt);--imlec:var(--limon)}
 .pf-perde{position:absolute;inset:0 0 auto;height:calc(var(--pf-h,100svh)*.55);z-index:5;display:flex;pointer-events:none}
-.pf-perde i{flex:var(--pay,1) 0 0;background:var(--renk);transform:scaleY(var(--acik,0));transform-origin:top}
+.pf-perde i{flex:var(--pay,1) 0 0;background:var(--renk);transform:scaleY(0);transform-origin:top;will-change:transform}
 .pf-perde i:nth-child(even){background:var(--es)}
-.pf-bolum h2{font:750 clamp(40px,7cqi,64px)/1 var(--font-baslik);letter-spacing:-.02em;font-variation-settings:"wdth" 100;margin-bottom:var(--bosluk-4)}
+.pf-bolum h2{font:750 clamp(40px,7cqi,64px)/1 var(--font-baslik);letter-spacing:-.02em;--gen:100;margin-bottom:var(--bosluk-4)}
 
 /* İlk görünüş: yalnızca script çalışınca gizlenir */
 .pf-js [data-gir]{opacity:0;transform:translateY(40px);transition:opacity var(--sure-uzun) var(--egri),transform var(--sure-uzun) var(--egri);transition-delay:calc(var(--sira,0)*var(--ara))}
-.pf-js h2[data-gir]{font-variation-settings:"wdth" 50;transition:opacity var(--sure-uzun) var(--egri),transform var(--sure-uzun) var(--egri),font-variation-settings var(--sure-uzun) var(--egri)}
+.pf-js h2[data-gir]{--gen:50;transition:opacity var(--sure-uzun) var(--egri),transform var(--sure-uzun) var(--egri),--gen var(--sure-uzun) var(--egri)}
 .pf-js [data-gir].geldi{opacity:1;transform:none}
-.pf-js h2[data-gir].geldi{font-variation-settings:"wdth" 100}
+.pf-js h2[data-gir].geldi{--gen:100}
 
 /* Dev yazı: harfler ve blok aynı satırı paylaşır */
 .pf-dev{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;font:800 160px/.95 var(--font-baslik);letter-spacing:-.02em}
 .pf-dev .satir{display:flex;align-items:baseline;gap:.09em;white-space:nowrap;padding-top:.1em}
-.pf-dev .harfler{display:inline-flex;flex:none}
+.pf-dev .harfler{display:inline-flex;flex:none;will-change:transform}
 .pf-dev .harfler span{display:inline-block;white-space:pre;font-variation-settings:"wdth" var(--w,100)}
 .pf-dev .blok{flex:1 1 0;min-width:.12em;height:.7em;position:relative}
 .pf-dev .blok canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -82,7 +86,7 @@
 .pf-ben .geldi mark,.pf:not(.pf-js) .pf-ben mark{background-size:100% 100%;color:var(--renk-ustu-koyu)}
 .pf-ben .metin{max-width:60ch;margin-top:var(--bosluk-3)}
 .pf-foto{position:relative;margin:0 0 var(--bosluk-3) var(--bosluk-3)}
-.pf-foto::before{content:"";position:absolute;inset:0;background:var(--cimen);transform:translate(calc(-1*var(--bosluk-3)),calc(var(--kayma,.5)*var(--bosluk-4) - var(--bosluk-3)))}
+.pf-foto::before{content:"";will-change:transform;position:absolute;inset:0;background:var(--cimen);transform:translate(calc(-1*var(--bosluk-3)),calc(var(--kayma,.5)*var(--bosluk-4) - var(--bosluk-3)))}
 .pf-foto img,.pf-foto .yer{position:relative;display:flex;width:100%;aspect-ratio:4/5;object-fit:cover;filter:grayscale(1) contrast(1.1)}
 .pf-foto .yer{align-items:flex-end;padding:var(--bosluk-2);background:var(--murekkep);color:var(--zemin);font-size:15px}
 .pf-bilgi{margin-top:var(--bosluk-4)}
@@ -97,12 +101,12 @@
 .pf-is{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) 11em 4em;align-items:center;gap:var(--bosluk-3);min-height:112px;padding:var(--bosluk-2) 0;text-decoration:none;transition:padding var(--sure-orta) var(--egri),color var(--sure-kisa) var(--egri)}
 .pf-is::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--kobalt);transform:scaleX(0);transform-origin:left;transition:transform var(--sure-orta) var(--egri)}
 .pf-is::after{content:"";position:absolute;top:0;bottom:0;right:0;width:12px;background:var(--limon);transform:scaleY(0);transform-origin:bottom;transition:transform var(--sure-orta) var(--egri)}
-.pf-is .isim{font:750 clamp(28px,5.4cqi,64px)/1.05 var(--font-baslik);letter-spacing:-.02em;font-variation-settings:"wdth" 60;transition:font-variation-settings var(--sure-orta) var(--egri);overflow-wrap:anywhere}
+.pf-is .isim{font:750 clamp(28px,5.4cqi,64px)/1.05 var(--font-baslik);letter-spacing:-.02em;--gen:60;transition:--gen var(--sure-orta) var(--egri);overflow-wrap:anywhere}
 .pf-is .tur,.pf-is .yil{font-size:15px;line-height:1.35;color:var(--sonuk);transition:color var(--sure-kisa) var(--egri)}
 .pf-is .yil{text-align:right;font-variant-numeric:tabular-nums}
 .pf-fare .pf-is:hover,.pf-is:focus-visible,.pf-is.secili{padding:var(--bosluk-2) var(--bosluk-3);color:var(--renk-ustu-acik)}
 .pf-fare .pf-is:hover::before,.pf-is:focus-visible::before,.pf-is.secili::before,.pf-fare .pf-is:hover::after,.pf-is:focus-visible::after,.pf-is.secili::after{transform:none}
-.pf-fare .pf-is:hover .isim,.pf-is:focus-visible .isim,.pf-is.secili .isim{font-variation-settings:"wdth" var(--genis,95)}
+.pf-fare .pf-is:hover .isim,.pf-is:focus-visible .isim,.pf-is.secili .isim{--gen:var(--genis,95)}
 .pf-fare .pf-is:hover :is(.tur,.yil),.pf-is:focus-visible :is(.tur,.yil),.pf-is.secili :is(.tur,.yil){color:var(--renk-ustu-acik)}
 .pf .pf-is:focus-visible{outline-offset:-6px;outline-color:var(--renk-ustu-acik)}
 
@@ -130,43 +134,50 @@
 .pf-dev .blok{cursor:pointer}
 
 /* İletişim */
-.pf-iletisim{--zemin:var(--nar);--renk:var(--kobalt);--es:var(--murekkep);--dolgu:var(--limon);--imlec:var(--cimen);display:flex;flex-direction:column;justify-content:space-between;gap:var(--bosluk-4);padding-top:var(--bosluk-4);padding-bottom:var(--bosluk-3)}
+.pf-iletisim{display:flex;flex-direction:column;justify-content:space-between;gap:var(--bosluk-4);padding-top:var(--bosluk-4);padding-bottom:var(--bosluk-3)}
 .pf-iletisim h2{font:800 160px/.95 var(--font-baslik);margin:0}
 .pf-posta{display:flex;align-items:center;flex-wrap:wrap;gap:var(--bosluk-3)}
-.pf-posta>a:first-child{font:650 clamp(22px,4cqi,40px)/1.2 var(--font-baslik);font-variation-settings:"wdth" 85;text-decoration-thickness:3px;text-underline-offset:.2em;overflow-wrap:anywhere;transition:font-variation-settings var(--sure-orta) var(--egri),text-decoration-thickness var(--sure-kisa) var(--egri)}
-.pf-fare .pf-posta>a:first-child:hover,.pf-posta>a:first-child:focus-visible{font-variation-settings:"wdth" 110;text-decoration-thickness:8px}
+.pf-posta>a:first-child{font:650 clamp(22px,4cqi,40px)/1.2 var(--font-baslik);--gen:85;text-decoration-thickness:3px;text-underline-offset:.2em;overflow-wrap:anywhere;transition:--gen var(--sure-orta) var(--egri),text-decoration-thickness var(--sure-kisa) var(--egri)}
+.pf-fare .pf-posta>a:first-child:hover,.pf-posta>a:first-child:focus-visible{--gen:110;text-decoration-thickness:8px}
 .pf-sosyal{display:flex;flex-wrap:wrap;gap:0 var(--bosluk-3)}
-.pf-sosyal button{padding:0;border:0;background:none;color:inherit;font-family:inherit;text-decoration:underline;cursor:pointer}
+.pf-sosyal button{padding:0;border:0;background:none;color:inherit;font-family:inherit;text-align:left;text-decoration:underline;cursor:pointer}
 .pf-sosyal button .pf-esnek{min-width:7.3em}
 .pf-sosyal :is(a,button){display:flex;align-items:center;gap:var(--bosluk-1);min-height:44px;font-size:17px;text-underline-offset:.3em}
 .pf-sosyal svg{width:20px;height:20px;flex:none;fill:currentColor}
-.pf-fare .pf-sosyal :is(a,button):hover .pf-esnek>span,.pf-sosyal :is(a,button):focus-visible .pf-esnek>span{font-variation-settings:"wdth" 125}
+.pf-fare .pf-sosyal :is(a,button):hover .pf-esnek>span,.pf-sosyal :is(a,button):focus-visible .pf-esnek>span{--gen:125}
 
+/* font kısaltması genişliği sıfırladığı için bu kural onlardan sonra gelir */
+.pf-esnek>span,.pf-esnek::after,.pf-bolum h2:not(.pf-dev),.pf-is .isim,.pf-posta>a:first-child{font-variation-settings:"wdth" var(--gen)}
+
+/* Dar ekranda ve dikey tablette kare dokusu yazının altına iner */
+@media (max-width:760px),(max-width:900px) and (orientation:portrait){
+ .pf-dev .satir{flex-wrap:wrap}
+ .pf-dev .satir+.satir{margin-top:.12em}
+ .pf-dev .blok{flex:0 0 100%;height:.62em;margin-top:.1em}
+}
 @container (max-width:760px){
  .pf-menu{padding:0 var(--bosluk-2)}
  .pf-menu .ad{display:none}
  .pf-menu ul{width:100%;justify-content:space-between;gap:4px}
  .pf-menu li a{font-size:15px}
- .pf-menu .pf-esnek>span{font-variation-settings:"wdth" 65}
- .pf-menu .pf-esnek::after,.pf-fare .pf-menu li a:hover .pf-esnek>span,.pf-menu li a[aria-current] .pf-esnek>span{font-variation-settings:"wdth" 95}
+ .pf-menu .pf-esnek>span{--gen:65}
+ .pf-menu .pf-esnek::after,.pf-fare .pf-menu li a:hover .pf-esnek>span,.pf-menu li a[aria-current] .pf-esnek>span{--gen:95}
  .pf-bolum{padding:var(--bosluk-4) var(--bosluk-2)}
  .pf-giris{padding-top:var(--bosluk-3);padding-bottom:var(--bosluk-3)}
  .pf-giris .pf-dugme{padding:0 var(--bosluk-2)}
  .pf-bolum h2:not(.pf-dev){margin-bottom:var(--bosluk-3)}
  .pf-ben .duzen{grid-template-columns:minmax(0,1fr)}
- .pf-giris .pf-dev .satir{flex-wrap:wrap}
- .pf-giris .pf-dev .satir+.satir{margin-top:.12em}
- .pf-giris .pf-dev .blok{flex:0 0 100%;height:.62em;margin-top:.1em}
+ .pf-sosyal{display:grid;grid-template-columns:1fr 1fr;gap:0 var(--bosluk-2)}
  .pf-is{grid-template-columns:minmax(0,1fr) auto;gap:4px var(--bosluk-2)}
  .pf-is .isim{grid-column:1/-1}
  .pf-fare .pf-is:hover,.pf-is:focus-visible,.pf-is.secili{padding:var(--bosluk-2) 24px var(--bosluk-2) var(--bosluk-2)}
- .pf-fare .pf-is:hover .isim,.pf-is:focus-visible .isim,.pf-is.secili .isim{font-variation-settings:"wdth" var(--genis,80)}
+ .pf-fare .pf-is:hover .isim,.pf-is:focus-visible .isim,.pf-is.secili .isim{--gen:var(--genis,80)}
 }
 @media (prefers-reduced-motion:reduce){
  .pf-imlec,.pf-imlec *{transition:none!important}
  .pf *,.pf *::before,.pf *::after{transition:none!important;animation:none!important}
  .pf-js [data-gir]{opacity:1;transform:none}
- .pf-js h2[data-gir]{font-variation-settings:"wdth" 100}
+ .pf-js h2[data-gir]{--gen:100}
  .pf-ben mark{background-size:100% 100%;color:var(--renk-ustu-koyu)}
  .pf-perde{display:none}
  .pf-dugme:active{transform:none}
