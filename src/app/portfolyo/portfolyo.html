@@ -73,7 +73,7 @@
   </section>
 
   <section class="pf-bolum pf-iletisim" id="iletisim" data-theme="beyaz">
-    <h2 class="pf-dev" data-esne="Bana|yaz">Bana yaz</h2>
+    <h2 class="pf-dev" data-esne="Bana|yaz" data-israr="Hadi|yaz">Bana yaz</h2>
     <div class="pf-posta" data-gir>
       <a [attr.href]="'mailto:' + icerik.eposta">{{ icerik.eposta }}</a>
       <button class="pf-dugme" type="button" [attr.data-kopyala]="icerik.eposta" aria-live="polite"><span class="pf-esnek" data-yazi="Adresi kopyala"><span>Adresi kopyala</span></span></button>
@@ -81,7 +81,13 @@
     <ul class="pf-sosyal" data-gir style="--sira:2">
       @for (hesap of icerik.sosyal; track $index) {
         @let logo = logolar[hesap.ad.toLowerCase()];
-        <li><a [attr.href]="hesap.adres">@if (logo) {<svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="logo" /></svg>}<span class="pf-esnek" [attr.data-yazi]="hesap.ad"><span>{{ hesap.ad }}</span></span></a></li>
+        <li>
+          @if (hesap.nick) {
+            <button type="button" [attr.data-kopyala]="hesap.nick" aria-live="polite">@if (logo) {<svg viewBox="0 0 24 24" role="img" [attr.aria-label]="hesap.ad"><path [attr.d]="logo" /></svg>}<span class="pf-esnek" [attr.data-yazi]="hesap.nick"><span>{{ hesap.nick }}</span></span></button>
+          } @else {
+            <a [attr.href]="hesap.adres">@if (logo) {<svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="logo" /></svg>}<span class="pf-esnek" [attr.data-yazi]="hesap.ad"><span>{{ hesap.ad }}</span></span></a>
+          }
+        </li>
       }
     </ul>
   </section>

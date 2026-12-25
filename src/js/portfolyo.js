@@ -5,6 +5,66 @@
   var dokunmatik = window.matchMedia('(hover: none)');
   function kis(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
+  // Kare dokusu: harflerin yanında dolu başlar, uzaklaştıkça küçülür. İmlecin altında tersine döner,
+  // tıklayınca içinden bir halka geçer. Kendi kendine dönmez, hareket bitince durur.
+  function kareler(blok, cift) {
+    var tuval = document.createElement('canvas'), c = tuval.getContext('2d');
+    blok.appendChild(tuval);
+    var en = 0, boy = 0, raf = 0, onceki = 0, x = 0, y = 0, hx = 0, hy = 0, guc = 0, hguc = 0, halka = null;
+    function ciz(t) {
+      var s = getComputedStyle(blok), renk = s.getPropertyValue(cift ? '--es' : '--renk'), es = s.getPropertyValue(cift ? '--renk' : '--es');
+      var satir = Math.max(2, Math.round(boy / 24)), h = boy / satir, sutun = Math.max(1, Math.round(en / h)), w = en / sutun;
+      var yari = Math.max(boy * 0.55, 36), r = halka ? (t - halka.t) / 900 * halka.son : 0;
+      c.clearRect(0, 0, en, boy);
+      for (var i = 0; i < sutun; i++) for (var j = 0; j < satir; j++) {
+        var mx = (i + 0.5) * w, my = (j + 0.5) * h, b = 1 - 0.85 * Math.pow((i + 0.5) / sutun, 0.8);
+        var d = Math.hypot(mx - x, my - y) / yari, e = guc * Math.exp(-d * d);
+        if (halka) { var k = (Math.hypot(mx - halka.x, my - halka.y) - r) / (boy * 0.3); e = Math.max(e, Math.exp(-k * k)); }
+        b += (1 - 2 * b) * e;
+        c.fillStyle = e > 0.5 ? es : renk;
+        c.fillRect(mx - w * b / 2, my - h * b / 2, w * b + 0.5, h * b + 0.5);
+      }
+    }
+    function boyutla() {
+      var d = window.devicePixelRatio || 1;
+      en = blok.clientWidth; boy = blok.clientHeight;
+      if (!en || !boy) return;
+      tuval.width = Math.round(en * d); tuval.height = Math.round(boy * d);
+      c.setTransform(d, 0, 0, d, 0, 0);
+      ciz(performance.now());
+    }
+    function kare(t) {
+      raf = 0;
+      var k = 1 - Math.exp(-(onceki ? Math.min(50, t - onceki) : 16) / 110);
+      onceki = t;
+      x += (hx - x) * k; y += (hy - y) * k; guc += (hguc - guc) * k;
+      if (halka && t - halka.t > 900) halka = null;
+      var surer = halka || Math.abs(hx - x) + Math.abs(hy - y) > 0.5 || Math.abs(hguc - guc) > 0.01;
+      if (!surer) { x = hx; y = hy; guc = hguc; onceki = 0; }
+      ciz(t);
+      if (surer) raf = requestAnimationFrame(kare);
+    }
+    function uyan() { if (!raf) raf = requestAnimationFrame(kare); }
+    if (window.ResizeObserver) new ResizeObserver(boyutla).observe(blok);
+    window.addEventListener('resize', boyutla);
+    boyutla();
+    return {
+      isaret: function (e) {
+        var r = blok.getBoundingClientRect();
+        hx = e.clientX - r.left; hy = e.clientY - r.top;
+        if (guc < 0.02) { x = hx; y = hy; }
+        hguc = 1; uyan();
+      },
+      birak: function () { hguc = 0; uyan(); },
+      // Halka verilen noktadan, nokta yoksa sol kenardan yayılır
+      patla: function (e) {
+        var r = blok.getBoundingClientRect(), px = e ? e.clientX - r.left : 0, py = e ? e.clientY - r.top : boy / 2;
+        halka = { x: px, y: py, t: performance.now(), son: Math.max(Math.hypot(px, py), Math.hypot(en - px, py), Math.hypot(px, boy - py), Math.hypot(en - px, boy - py)) + boy * 0.6 };
+        uyan();
+      }
+    };
+  }
+
   // Dev yazı: harf genişliği (50-150) imlece veya parmağa göre dağılır.
   // Satırın toplam genişliği hep aynıdır: bir harf genişlerken diğerleri tam o kadar daralır.
   function devYazi(el) {
@@ -25,7 +85,7 @@
         harfler.push(o); return o;
       });
       satir.appendChild(grup); satir.appendChild(blok); el.appendChild(satir);
-      return { grup: grup, dizi: dizi, L: 0 };
+      return { grup: grup, dizi: dizi, L: 0, doku: kareler(blok, s % 2) };
     });
     var boy = 160, raf = 0, onceki = 0, isaret = null, basla = 0, supur = 0;
     var hazir = false, istendi = false, gorundu = false, sonEn = 0, sonBoy = 0, birak = 0;
@@ -94,8 +154,6 @@
         w = dengele(g.dizi, w, g.L);
         g.dizi.forEach(function (o, i) { o.h = w[i]; });
       });
-      if (isaret !== null) el.style.setProperty('--es-en', kis(80 - isaret / el.clientWidth * 65, 12, 80) + '%');
-      else el.style.removeProperty('--es-en');
     }
     function ciz() {
       gruplar.forEach(function (g) {
@@ -137,21 +195,34 @@
       harfler.forEach(function (o) { o.w = 50; o.h = o.dinlen; });
       uyan();
     }
+    function patla(e) { if (!azalt.matches) gruplar.forEach(function (g) { g.doku.patla(e); }); }
+    function yuksel(e) {
+      if (azalt.matches) return;
+      patla(e);
+      harfler.forEach(function (o) {
+        o.el.getAnimations().forEach(function (a) { a.cancel(); });
+        o.el.animate([{ opacity: 0, transform: 'translateY(.4em)' }, { opacity: 1, transform: 'none' }],
+          { duration: 900, delay: (o.i + o.s * 2) * 70, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', fill: 'backwards' });
+      });
+    }
     function yerAl(e) { return e.clientX - el.getBoundingClientRect().left; }
     var alan = el.closest('.pf-bolum') || el;
     alan.addEventListener('pointermove', function (e) {
       if (e.pointerType !== 'mouse' || azalt.matches) return;
       supur = 0; isaret = yerAl(e); uyan();
+      gruplar.forEach(function (g) { g.doku.isaret(e); });
     });
-    alan.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { isaret = null; uyan(); } });
+    alan.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { isaret = null; uyan(); dokuBirak(); } });
+    function dokuBirak() { gruplar.forEach(function (g) { g.doku.birak(); }); }
     // Parmak: harfe dokun veya yana sürükle. Dikey kaydırma sayfada kalır.
     function dokun(e) {
       if (e.pointerType === 'mouse' || azalt.matches) return;
       clearTimeout(birak); supur = 0; isaret = yerAl(e); uyan();
+      gruplar.forEach(function (g) { g.doku.isaret(e); });
     }
     function kaldir(e) {
       if (e.pointerType === 'mouse') return;
-      clearTimeout(birak); birak = setTimeout(function () { isaret = null; uyan(); }, e.type === 'pointercancel' ? 0 : 700);
+      clearTimeout(birak); birak = setTimeout(function () { isaret = null; uyan(); dokuBirak(); }, e.type === 'pointercancel' ? 0 : 700);
     }
     el.addEventListener('pointerdown', dokun);
     el.addEventListener('pointermove', dokun);
@@ -164,14 +235,14 @@
     if (window.ResizeObserver) new ResizeObserver(function () { sigdir(); }).observe(el);
     window.addEventListener('resize', function () { sigdir(); });
     return {
-      dalga: function () { if (azalt.matches || !gorundu || basla) return; supur = performance.now(); uyan(); },
-      yuksel: function () {
-        if (azalt.matches) return;
-        harfler.forEach(function (o) {
-          o.el.getAnimations().forEach(function (a) { a.cancel(); });
-          o.el.animate([{ opacity: 0, transform: 'translateY(.4em)' }, { opacity: 1, transform: 'none' }],
-            { duration: 900, delay: (o.i + o.s * 2) * 70, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', fill: 'backwards' });
+      dalga: function () { if (azalt.matches || !gorundu || basla) return; supur = performance.now(); uyan(); patla(); },
+      yuksel: yuksel,
+      // Aynı harf sayısında başka bir yazı gösterir
+      yazi: function (yeni) {
+        yeni.split('|').forEach(function (satir, s) {
+          Array.from(satir).forEach(function (h, i) { gruplar[s].dizi[i].el.textContent = h; });
         });
+        olc(); sigdir(true); yuksel();
       },
       goster: function () { istendi = true; ac(); }
     };
@@ -222,7 +293,7 @@
     el.innerHTML = '<div class="iz"><div class="kutu"><span></span></div></div><div class="ok"><svg viewBox="0 0 26 26"><path d="M2 2 L23 10 L13 13 L10 23 Z"/></svg></div>';
     document.body.appendChild(el);
     var ok = el.querySelector('.ok'), iz = el.querySelector('.iz'), kutu = el.querySelector('.kutu'), yazi = el.querySelector('span');
-    var x = 0, y = 0, ix = 0, iy = 0, raf = 0, acik = false, uyku = 0;
+    var x = 0, y = 0, ix = 0, iy = 0, raf = 0, acik = false;
     function etiket(t) {
       if (t) yazi.textContent = t;
       el.classList.toggle('yazili', !!t);
@@ -250,13 +321,12 @@
       kutu.style.transform = 'scale(' + (ex / Math.sqrt(ey)).toFixed(2) + ',' + (ey / Math.sqrt(ex)).toFixed(2) + ')';
       if (Math.abs(dx) + Math.abs(dy) > 0.4) raf = requestAnimationFrame(kare);
     }
-    function kapat() { acik = false; clearTimeout(uyku); el.classList.remove('acik'); kok.classList.remove('pf-imlecli'); }
+    function kapat() { acik = false; el.classList.remove('acik'); kok.classList.remove('pf-imlecli'); }
     kok.addEventListener('pointermove', function (e) {
       if (e.pointerType !== 'mouse') { kapat(); return; }
       x = e.clientX; y = e.clientY;
       if (!acik) { acik = true; ix = x; iy = y; el.classList.add('acik'); kok.classList.add('pf-imlecli'); }
       bak(e.target);
-      clearTimeout(uyku); uyku = setTimeout(function () { etiket('Orada mısın?'); }, 20000);
       if (!raf) raf = requestAnimationFrame(kare);
     });
     kok.addEventListener('pointerleave', kapat);
@@ -266,38 +336,46 @@
     (kok.hasAttribute('data-kaydir') ? kok : window).addEventListener('scroll', function () { if (acik) bak(document.elementFromPoint(x, y)); }, { passive: true });
   }
 
-  // Sürprizler: bloğa tıklayınca yeniden yükselen harfler, "ters" yazınca tersten yazılan başlıklar, sayfa sonu notu
+  // Sürprizler: hiçbiri bildirim göstermez, hepsi sayfanın kendi içinde olur
   function surprizler(kok, devler, sondaMi) {
-    var not = document.createElement('div'), zaman = 0;
-    not.className = 'pf-not'; not.setAttribute('role', 'status');
-    document.body.appendChild(not);
-    function soyle(t) { not.textContent = t; not.classList.add('acik'); clearTimeout(zaman); zaman = setTimeout(function () { not.classList.remove('acik'); }, 3600); }
     function dalga() { devler.forEach(function (d) { d.api.dalga(); }); }
-    var ters = false;
-    function cevir() {
-      ters = !ters;
-      kok.classList.toggle('pf-ters', ters);
-      devler.forEach(function (d) { d.api.yuksel(); });
-      soyle(ters ? 'Yazılar tersten yazıldı. Geri dönmek için yine aynısını yap.' : 'Her şey eski yerinde.');
+    // "ters" yazınca veya beşinci blok tıklamasında başlıklar tersten yazılır
+    function cevir(e) {
+      kok.classList.toggle('pf-ters');
+      devler.forEach(function (d) { d.api.yuksel(e && d.el.contains(e.target) ? e : null); });
     }
+    // Bloğa tıklayınca harfler yeniden yükselir
     var sira = 0;
     kok.addEventListener('click', function (e) {
       var blok = e.target.closest('.pf-dev .blok'); if (!blok) return;
-      if (++sira % 5 === 0) { cevir(); return; }
-      devler.forEach(function (d) { if (d.el.contains(blok)) d.api.yuksel(); });
+      if (++sira % 5 === 0) { cevir(e); return; }
+      devler.forEach(function (d) { if (d.el.contains(blok)) d.api.yuksel(e); });
     });
+    // "simit" yazınca imlecin bloğu simit olur
     var son = '';
     window.addEventListener('keydown', function (e) {
       if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1 || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return;
-      son = (son + e.key.toLowerCase()).slice(-4);
-      if (son === 'ters') { son = ''; cevir(); }
+      son = (son + e.key.toLowerCase()).slice(-5);
+      if (son.endsWith('ters')) { son = ''; cevir(); }
+      else if (son === 'simit') { son = ''; document.body.classList.toggle('pf-simit'); }
     });
-    var itis = 0, denildi = false;
+    // Fare 20 saniye durunca harfler bir kez dalgalanır
+    var uyku = 0;
+    kok.addEventListener('pointermove', function (e) {
+      clearTimeout(uyku);
+      if (e.pointerType === 'mouse') uyku = setTimeout(dalga, 20000);
+    });
+    // Sayfa sonunda ısrar edince çağrının yazısı kısa süre değişir
+    var itis = 0, oldu = false, cagri = devler.find(function (d) { return d.el.hasAttribute('data-israr'); });
     kok.addEventListener('wheel', function (e) {
-      if (!kok.querySelector('.pf-iletisim') || !kok.querySelector('.pf-giris')) return;
-      if (e.deltaY <= 0 || !sondaMi()) { itis = 0; if (e.deltaY < 0) denildi = false; return; }
+      if (!cagri) return;
+      if (e.deltaY <= 0 || !sondaMi()) { itis = 0; if (e.deltaY < 0) oldu = false; return; }
       itis += e.deltaY;
-      if (itis > 900 && !denildi) { denildi = true; soyle('Daha aşağısı yok. Ama sevdim bu merakı.'); dalga(); }
+      if (itis > 900 && !oldu) {
+        oldu = true;
+        cagri.api.yazi(cagri.el.getAttribute('data-israr'));
+        setTimeout(function () { cagri.api.yazi(cagri.el.getAttribute('data-esne')); }, 3600);
+      }
     }, { passive: true });
   }
 

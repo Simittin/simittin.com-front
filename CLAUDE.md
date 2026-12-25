@@ -48,6 +48,7 @@ Renkler düz ve dolu bloklar olarak girer. Gradyan, gölge ve yarı saydam renk 
 - Anybody'nin harf genişliği değişir. Genişliği `font-variation-settings: "wdth" 50` ile `150` arasında ver.
 - Dar harf dinlenen, geniş harf seçili demektir. Menüde, düğmede ve proje adında bu anlam aynıdır.
 - `dev` stilini sayfada iki kez kullan: Giriş'teki isim ve İletişim'deki çağrı.
+- Dev yazının yanındaki blok düz renk değil kare dokusudur (`kareler`): harflerin yanında dolu, uzaklaştıkça küçülür, imlecin altında tersine döner. Bölümün iki renginden başkasını kullanmaz.
 - Tamamı büyük harfle yazma. İ, ı, ğ ve ş harflerini olduğu gibi bırak.
 
 ## Hareket
@@ -71,7 +72,12 @@ Beş hareket var, yenisini eklemeden önce bunlardan birini kullan.
 ## İmleç ve sürprizler
 
 - Fareyle gezende imleç bir ok ve peşinden esneyen renkli bir bloktur (`Imlec`). Blok, tıklanınca ne olacağını tek kelimeyle söyleyebilir.
-- Sayfada dört küçük sürpriz saklıdır (`Surprizler`): dev yazının bloğuna tıklayınca harfler yeniden yükselir; `ters` yazınca veya beşinci tıklamada başlıklar tersten yazılır; sayfa sonunda ısrar edince ve uzun süre beklenince birer not çıkar. Sürprizler renk değiştirmez. Yenisini eklersen kendiliğinden ses çıkarmasın, okumayı kesmesin ve geri alınabilsin.
+- Sayfada beş küçük sürpriz saklıdır (`Surprizler`). Hiçbiri kutu, bildirim veya renk değişimi kullanmaz; yenisini eklersen o da ses çıkarmasın, okumayı kesmesin ve geri alınabilsin.
+  - Dev yazının bloğuna tıklayınca harfler yeniden yükselir ve kare dokusundan bir halka geçer.
+  - `ters` yazınca veya beşinci blok tıklamasında başlıklar tersten yazılır.
+  - `simit` yazınca imlecin bloğu simit olur. Yuvarlak köşenin tek istisnası budur.
+  - Sayfa sonunda kaydırmakta ısrar edince “Bana yaz” kısa süre “Hadi yaz” olur (`data-israr`, harf sayısı `data-esne` ile aynı olmalı).
+  - Fare 20 saniye durunca harfler bir kez dalgalanır.
 
 ## Yerleşim
 

@@ -10,7 +10,8 @@ export interface Icerik {
   foto: string;
   isler: { ad: string; tur: string; yil: string; adres: string }[];
   eposta: string;
-  sosyal: { ad: string; adres: string }[];
+  /** nick doluysa bağlantı yerine tıklayınca kopyalanan nick gösterilir. */
+  sosyal: { ad: string; adres: string; nick?: string | null }[];
 }
 
 export const ICERIK: Icerik = {
@@ -44,5 +45,9 @@ export const ICERIK: Icerik = {
     { ad: 'LinkedIn', adres: '#' },
     { ad: 'GitHub', adres: '#' },
     { ad: 'Instagram', adres: '#' },
+    { ad: 'Steam', adres: '#' },
+    { ad: 'Twitter', adres: '#' },
+    { ad: 'YouTube', adres: '#' },
+    { ad: 'League of Legends', adres: '#', nick: 'Nick#TR1' },
   ],
 };
