@@ -69,12 +69,23 @@ export class Admin {
     if (!dosya) return;
     this.calistir(async () => {
       const form = new FormData();
-      form.append('dosya', dosya);
       giris.value = '';
+      form.append('dosya', alan === 'foto' ? await this.temizle(dosya) : dosya);
       const r = await this.denetle(await fetch(`/api/${alan}`, { method: 'POST', body: form }));
       this.icerik()![alan] = (await r.json()).adres;
       this.mesaj.set('Yüklendi. Sitede görünmesi için Kaydet’e bas.');
     });
+  }
+
+  /** Yeniden çizerek küçültür; telefonun fotoğrafa yazdığı konum gibi bilgiler de böylece silinir. */
+  private async temizle(dosya: File) {
+    const resim = await createImageBitmap(dosya).catch(() => {
+      throw new Error('Fotoğraf açılamadı. JPG, PNG veya WebP seç.');
+    });
+    const oran = Math.min(1, 1600 / Math.max(resim.width, resim.height));
+    const tuval = new OffscreenCanvas(Math.round(resim.width * oran), Math.round(resim.height * oran));
+    tuval.getContext('2d')!.drawImage(resim, 0, 0, tuval.width, tuval.height);
+    return new File([await tuval.convertToBlob({ type: 'image/jpeg', quality: 0.85 })], 'foto.jpg');
   }
 
   protected tasi(liste: unknown[], i: number, yon: number) {
