@@ -1,11 +1,28 @@
 # simittin.com – ön yüz
 
-Tek sayfalık kişisel portfolyo, Angular 21.
+Tek sayfalık kişisel portfolyo ve içeriğini düzenleyen sade bir admin sayfası. Angular 21.
+
+## Çalıştırma
+
+Node.js 24 gerekir. Önce [arka ucu](https://github.com/Simittin/simittin.com-back) `http://localhost:5234` adresinde başlat, sonra:
 
 ```bash
 npm install
-npm start       # http://localhost:4200
-npm run build   # çıktı: dist/simittin-front/browser
+npm start
 ```
 
-İçerik `src/app/portfolyo/icerik.ts` dosyasında. Tasarım kuralları ve dosya düzeni için `CLAUDE.md`.
+- Site: http://localhost:4200
+- Admin: http://localhost:4200/admin
+
+`npm run build` yayın dosyalarını `dist/simittin-front/browser` klasörüne yazar. Yayında `/api` istekleri arka uca, `/admin` ise `index.html` dosyasına yönlendirilmelidir.
+
+## Yapı
+
+| Yer | İçerik |
+| --- | --- |
+| `src/app/portfolyo` | Site |
+| `src/app/admin` | Admin sayfası, siteyi gezenler indirmez |
+| `src/css`, `src/js` | Tasarım ve animasyonlar |
+| `CLAUDE.md` | Tasarım kuralları |
+
+Yazı tipleri Anybody ve Hanken Grotesk (SIL OFL, lisansları `public/fonts` içinde). Logolar [Simple Icons](https://simpleicons.org).

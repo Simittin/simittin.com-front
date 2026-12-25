@@ -6,7 +6,9 @@
       <li><a href="#ben"><span class="pf-esnek" data-yazi="Ben kimim"><span>Ben kimim</span></span></a></li>
       <li><a href="#isler"><span class="pf-esnek" data-yazi="İşler"><span>İşler</span></span></a></li>
       <li><a href="#iletisim"><span class="pf-esnek" data-yazi="İletişim"><span>İletişim</span></span></a></li>
-      <li><a href="cv.pdf" target="_blank" rel="noopener" aria-label="CV, yeni sekmede açılır"><span class="pf-esnek" data-yazi="CV"><span>CV</span></span></a></li>
+      @if (icerik.cv) {
+        <li><a [attr.href]="icerik.cv" target="_blank" rel="noopener" aria-label="CV, yeni sekmede açılır"><span class="pf-esnek" data-yazi="CV"><span>CV</span></span></a></li>
+      }
     </ul>
   </nav>
 

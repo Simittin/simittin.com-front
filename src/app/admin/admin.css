@@ -1,0 +1,13 @@
+:host { display: block; font: 16px/1.5 system-ui, sans-serif; }
+main { max-width: 900px; margin: 0 auto; padding: 16px; }
+fieldset { margin: 0 0 16px; border: 1px solid #ccc; min-width: 0; }
+legend { font-weight: 600; }
+label { display: block; margin: 8px 0; font-size: 14px; }
+input, textarea { display: block; box-sizing: border-box; width: 100%; padding: 8px; font: 16px system-ui, sans-serif; }
+button { min-height: 40px; padding: 0 12px; font: inherit; }
+.satir { display: flex; flex-wrap: wrap; gap: 0 8px; align-items: flex-end; padding: 4px 0; border-bottom: 1px solid #ddd; }
+.satir label { flex: 1 1 140px; }
+.dugmeler { display: flex; gap: 4px; margin: 8px 0; }
+.dosya img { display: block; width: 120px; margin: 8px 0; }
+footer { position: sticky; bottom: 0; display: flex; gap: 12px; align-items: center; padding: 12px 0; background: #fff; }
+a + button { margin-left: 8px; }

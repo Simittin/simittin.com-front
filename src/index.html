@@ -2,14 +2,25 @@
 <html lang="tr">
 <head>
   <meta charset="utf-8">
-  <title>Adın Soyadın</title>
+  <title>simittin.com</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Kendini anlatan tek cümle.">
+  <meta name="description" content="Kişisel portfolyo.">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
 </head>
 <body>
+  <script>
+    // Site: açılış perdesi ilk karede görünür, içerik isteği kod yüklenirken başlar. Admin'de ikisi de yok.
+    if (!location.pathname.startsWith('/admin')) {
+      // Yenileyince kaldığı yerden değil en üstten açılır
+      history.scrollRestoration = 'manual';
+      // Dev isim bu yazı tipi inmeden çizilemez; CSS'in keşfetmesini bekleme
+      document.head.insertAdjacentHTML('beforeend', '<link rel="preload" href="fonts/Anybody-latin.woff2" as="font" type="font/woff2" crossorigin>');
+      document.body.insertAdjacentHTML('beforeend', '<div class="pf-acilis" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>');
+      var icerikIstegi = fetch('/api/icerik').then(function (r) { if (!r.ok) throw new Error('icerik ' + r.status); return r.json(); });
+    }
+  </script>
   <app-root></app-root>
 </body>
 </html>

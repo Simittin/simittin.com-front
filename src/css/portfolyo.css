@@ -39,6 +39,15 @@
 .pf-menu .pf-esnek{justify-items:center}
 .pf-menu .pf-esnek::after,.pf-fare .pf-menu li a:hover .pf-esnek>span,.pf-menu li a[aria-current] .pf-esnek>span{--gen:115}
 
+/* Açılış: index.html ilk karede çizer, yazı tipi hazır olunca kalkar */
+.pf-acilis{position:fixed;inset:0;z-index:50;display:flex;pointer-events:none}
+.pf-acilis i{flex:3 0 0;margin-right:-1px;background:var(--kobalt);transform-origin:top;will-change:transform;transition:transform var(--sure-uzun) var(--egri)}
+.pf-acilis i:nth-child(even){flex-grow:1;background:var(--nar)}
+.pf-acilis i:nth-child(2){transition-delay:calc(var(--ara)*2)}
+.pf-acilis i:nth-child(3){transition-delay:var(--ara)}
+.pf-acilis i:nth-child(4){transition-delay:calc(var(--ara)*3)}
+.pf-acilis.kalk i{transform:scaleY(0)}
+
 /* Bölüm ve perde */
 .pf-bolum{position:relative;overflow:hidden;min-height:var(--pf-h,100svh);padding:var(--dikey) var(--kenar);background:var(--zemin);color:var(--murekkep);scroll-margin-top:64px;--renk:var(--nar);--es:var(--kobalt);--imlec:var(--limon)}
 .pf-perde{position:absolute;inset:0 0 auto;height:calc(var(--pf-h,100svh)*.55);z-index:5;display:flex;pointer-events:none}
@@ -174,6 +183,7 @@
  .pf-fare .pf-is:hover .isim,.pf-is:focus-visible .isim,.pf-is.secili .isim{--gen:var(--genis,80)}
 }
 @media (prefers-reduced-motion:reduce){
+ .pf-acilis{display:none}
  .pf-imlec,.pf-imlec *{transition:none!important}
  .pf *,.pf *::before,.pf *::after{transition:none!important;animation:none!important}
  .pf-js [data-gir]{opacity:1;transform:none}

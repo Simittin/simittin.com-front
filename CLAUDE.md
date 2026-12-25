@@ -1,19 +1,20 @@
 # Portfolyo sitesi
 
-Tek sayfalık kişisel portfolyo. Angular 21. `npm start` ile http://localhost:4200 adresinde açılır, `npm run build` ile derlenir.
+Tek sayfalık kişisel portfolyo ve sade bir admin sayfası. Angular 21. `npm start` ile http://localhost:4200 adresinde açılır; `/api` istekleri `proxy.conf.json` ile http://localhost:5234 adresindeki arka uca gider.
 
-- `src/app/portfolyo/icerik.ts`: bütün kişisel metinler, projeler ve bağlantılar. Şimdilik yer tutucu; admin sayfası gelince arka uçtan okunacak.
-- `src/app/portfolyo/portfolyo.html`: bölümlerin şablonu.
+- `src/main.ts`: adrese göre siteyi veya admin'i açar. Router yok; admin kodu yalnızca `/admin` açılınca iner.
+- `src/app/icerik.ts`: içeriğin yapısı. Arka uçtaki `Icerik.cs` ile aynı kalmalı.
+- `src/app/portfolyo/`: sitenin şablonu ve logolar.
+- `src/app/admin/`: içerik düzenleme. Bilerek düz: animasyon ve tasarım kuralları burada geçerli değil.
 - `src/css/tokens.css`: renkler, yazılar, boşluklar, süreler. Değer değiştirilecekse burada değiştir.
 - `src/css/portfolyo.css`: bölümlerin görünümü. Renkleri `var(--...)` ile kullan, elle renk kodu yazma.
 - `src/js/portfolyo.js`: animasyonlar, imleç ve sürprizler. Sayfa çizildikten sonra `Portfolyo.baslat()` bir kez çalışır ve DOM'u değiştirir; içerik ondan önce hazır olmalı.
 - `tokens.json`: aynı değerlerin kullanım notlu hali. `tokens.css` değişirse bunu da güncelle.
 
-## Sık yapılan işler
+## Dikkat
 
-- İsim, proje, e-posta, sosyal hesap, fotoğraf: `icerik.ts`. Fotoğraf dosyasını `public/` içine koy, `foto` alanına adını yaz.
-- CV: `public/cv.pdf` dosyasını aynı adla değiştir.
-- Sekme başlığı ve açıklama: `src/index.html`.
+- Metin, proje, bağlantı, fotoğraf ve CV `/admin` sayfasından değişir, koddan değil.
+- Açılış perdesini `index.html` içindeki betik çizer, `portfolyo.js` yazı tipi inince kaldırır.
 - `pf-esnek` yazıları hem `data-yazi` içinde hem içteki `<span>` içinde aynı olmalı.
 - `angular.json` içindeki `inlineCritical: false` kalsın: açılırsa CSS geç yüklenir ve dev yazılar yanlış fontla ölçülür.
 
@@ -45,7 +46,7 @@ Renkler düz ve dolu bloklar olarak girer. Gradyan, gölge ve yarı saydam renk 
 ## Yazı
 
 - Başlıklar Anybody ile, gerisi Hanken Grotesk ile yazılır.
-- Anybody'nin harf genişliği değişir. Genişliği 50 ile 150 arasında tam sayı ver; hareket eden yazıda `--gen` değişkenini kullan. Küsuratlı değer her karede yeni font ürettirir ve sayfayı takar.
+- Anybody'nin harf genişliği değişir. Genişliği 50 ile 150 arasında tam sayı ver; hareket eden yazıda `--gen` değişkenini kullan. Küsuratlı değer her karede yeni font ürettirir ve sayfayı takar. Küçük “i” harfini 105'ten geniş yapma, yazı tipinde noktası bozuluyor.
 - Dar harf dinlenen, geniş harf seçili demektir. Menüde, düğmede ve proje adında bu anlam aynıdır.
 - `dev` stilini sayfada iki kez kullan: Giriş'teki isim ve İletişim'deki çağrı.
 - Dev yazının yanındaki blok düz renk değil kare dokusudur (`kareler`): harflerin yanında dolu, uzaklaştıkça küçülür, imlecin altında tersine döner. Bölümün iki renginden başkasını kullanmaz.

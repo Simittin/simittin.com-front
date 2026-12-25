@@ -1,0 +1,96 @@
+<main>
+  <h1>Admin</h1>
+
+  @if (oturum() === false) {
+    <form (ngSubmit)="giris()">
+      <label>Şifre <input type="password" name="sifre" [(ngModel)]="sifre" autocomplete="current-password" required></label>
+      <button [disabled]="mesgul()">Giriş yap</button>
+    </form>
+  }
+
+  @if (oturum() && icerik(); as i) {
+    <p><a href="/" target="_blank">Siteyi aç</a> <button type="button" (click)="cikis()">Çıkış yap</button></p>
+
+    <fieldset>
+      <legend>Giriş</legend>
+      <label>Ad <input [(ngModel)]="i.ad"></label>
+      <label>Soyad <input [(ngModel)]="i.soyad"></label>
+      <label>Tanıtım cümlesi <textarea rows="2" [(ngModel)]="i.tanitim"></textarea></label>
+      <label>Kayan şerit (her satıra bir kelime) <textarea rows="4" [(ngModel)]="serit"></textarea></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Ben kimim</legend>
+      <label>Öne çıkan yazı (boyanacak yeri yıldız arasına al: *böyle*) <textarea rows="3" [(ngModel)]="ifade"></textarea></label>
+      <label>Hakkımda <textarea rows="4" [(ngModel)]="i.hakkimda"></textarea></label>
+      <div class="dosya">
+        <label>Fotoğraf (JPG, PNG, WebP) <input type="file" accept="image/jpeg,image/png,image/webp" (change)="dosyaSec($event, 'foto')"></label>
+        @if (i.foto) {
+          <img [src]="i.foto" alt="Yüklü fotoğraf"> <button type="button" (click)="i.foto = ''">Fotoğrafı kaldır</button>
+        }
+      </div>
+      <div class="dosya">
+        <label>CV (PDF) <input type="file" accept="application/pdf" (change)="dosyaSec($event, 'cv')"></label>
+        @if (i.cv) {
+          <a [href]="i.cv" target="_blank">Yüklü CV</a> <button type="button" (click)="i.cv = ''">CV’yi kaldır</button>
+        }
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Bilgiler</legend>
+      @for (x of i.bilgiler; track x) {
+        <div class="satir">
+          <label>Başlık <input [(ngModel)]="x.baslik"></label>
+          <label>Değer <input [(ngModel)]="x.deger"></label>
+          <ng-container [ngTemplateOutlet]="dugmeler" [ngTemplateOutletContext]="{ liste: i.bilgiler, n: $index }" />
+        </div>
+      }
+      <button type="button" (click)="i.bilgiler.push({ baslik: '', deger: '' })">Bilgi ekle</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>İşler</legend>
+      @for (x of i.isler; track x) {
+        <div class="satir">
+          <label>Ad <input [(ngModel)]="x.ad"></label>
+          <label>Tür <input [(ngModel)]="x.tur"></label>
+          <label>Yıl <input [(ngModel)]="x.yil"></label>
+          <label>Bağlantı (yoksa #) <input [(ngModel)]="x.adres"></label>
+          <ng-container [ngTemplateOutlet]="dugmeler" [ngTemplateOutletContext]="{ liste: i.isler, n: $index }" />
+        </div>
+      }
+      <button type="button" (click)="i.isler.push({ ad: '', tur: '', yil: '', adres: '#' })">Proje ekle</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>İletişim</legend>
+      <label>E-posta <input type="email" [(ngModel)]="i.eposta"></label>
+      @for (x of i.sosyal; track x) {
+        <div class="satir">
+          <label>Hesap <input [(ngModel)]="x.ad"></label>
+          <label>Bağlantı (yoksa #) <input [(ngModel)]="x.adres"></label>
+          <label>Nick (doluysa kopyalanır) <input [(ngModel)]="x.nick"></label>
+          <ng-container [ngTemplateOutlet]="dugmeler" [ngTemplateOutletContext]="{ liste: i.sosyal, n: $index }" />
+        </div>
+      }
+      <button type="button" (click)="i.sosyal.push({ ad: '', adres: '#', nick: null })">Hesap ekle</button>
+      <p>Logosu olanlar: LinkedIn, GitHub, Instagram, Steam, Twitter, YouTube, League of Legends.</p>
+    </fieldset>
+  }
+
+  <footer>
+    @if (oturum() && icerik()) {
+      <button type="button" class="kaydet" [disabled]="mesgul()" (click)="kaydet()">Kaydet</button>
+    }
+    <span role="status">{{ mesaj() }}</span>
+  </footer>
+</main>
+
+<ng-template #dugmeler let-liste="liste" let-n="n">
+  <span class="dugmeler">
+    <button type="button" aria-label="Yukarı taşı" [disabled]="n === 0" (click)="tasi(liste, n, -1)">↑</button>
+    <button type="button" aria-label="Aşağı taşı" [disabled]="n === liste.length - 1" (click)="tasi(liste, n, 1)">↓</button>
+    <button type="button" (click)="liste.splice(n, 1)">Sil</button>
+  </span>
+</ng-template>

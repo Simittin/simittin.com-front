@@ -86,7 +86,10 @@
       var dizi = Array.from(yazi).map(function (h, i) {
         var sp = document.createElement('span');
         sp.textContent = h; grup.appendChild(sp);
-        var o = { el: sp, s: s, i: i, w: 50, h: 50, en: [], dinlen: Math.round(98 + 44 * Math.sin(i * 1.7 + s * 2.4 + 0.6)) };
+        var o = { el: sp, s: s, i: i, w: 50, h: 50, en: [], ust: 150, dinlen: 0 };
+        // Yazı tipinin kusuru: 105'ten geniş i harfinin noktası bozulur
+        if (h === 'i') o.ust = 100;
+        o.dinlen = Math.min(o.ust, Math.round(98 + 44 * Math.sin(i * 1.7 + s * 2.4 + 0.6)));
         o.el.style.setProperty('--w', o.dinlen);
         harfler.push(o); return o;
       });
@@ -107,10 +110,10 @@
       for (var n = 0; n < 16; n++) {
         d = (alt + ust) / 2;
         var t = 0;
-        for (var i = 0; i < dizi.length; i++) t += enAl(dizi[i], kis(ham[i] + d, 50, 150));
+        for (var i = 0; i < dizi.length; i++) t += enAl(dizi[i], kis(ham[i] + d, 50, dizi[i].ust));
         if (t > L) ust = d; else alt = d;
       }
-      return ham.map(function (h) { return kis(h + d, 50, 150); });
+      return ham.map(function (h, i) { return kis(h + d, 50, dizi[i].ust); });
     }
     // Tam sayı: tarayıcı her küsuratlı genişlik için yeni font üretir, tam sayılar önbellekten gelir
     function yaz(o, w) { w = Math.round(w); if (w !== o.yazili) { o.yazili = w; o.el.style.setProperty('--w', w); } }
@@ -266,7 +269,7 @@
       k.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;transition:none;width:max-content';
       a.appendChild(k);
       var son = 60;
-      for (var w = dar ? 95 : 115; w > 60; w -= 5) {
+      for (var w = dar ? 95 : 105; w > 60; w -= 5) {
         k.style.fontVariationSettings = '"wdth" ' + w;
         if (k.getBoundingClientRect().width <= bos) { son = w; break; }
       }
@@ -392,6 +395,11 @@
     kok = typeof kok === 'string' ? document.querySelector(kok) : kok || document.querySelector('.pf');
     if (!kok || kok.__pf) return; kok.__pf = true;
     kok.classList.add('pf-js');
+    var acilis = document.querySelector('.pf-acilis');
+    if (acilis) {
+      var kaldir = function () { requestAnimationFrame(function () { acilis.classList.add('kalk'); setTimeout(function () { acilis.remove(); }, 1200); }); };
+      if (document.fonts) document.fonts.load('800 100px Anybody').then(kaldir, kaldir); else kaldir();
+    }
     var kaydiran = kok.hasAttribute('data-kaydir') ? kok : null, hedef = kaydiran || window;
     function boyut() { return kaydiran ? kaydiran.clientHeight : window.innerHeight; }
     function ust() { return kaydiran ? kaydiran.getBoundingClientRect().top : 0; }
