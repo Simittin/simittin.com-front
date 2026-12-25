@@ -79,7 +79,8 @@
       gruplar.forEach(function (g) {
         if (isaret === null) { g.dizi.forEach(function (o) { o.h = o.dinlen; }); return; }
         // İşaretin altındaki harfi bulmak için yerleşimi birkaç kez çöz: aynı nokta hep aynı sonucu verir
-        var w = g.dizi.map(function () { return 100; }), x = isaret / boy;
+        // Tersten yazılıyken ilk harf sağdadır
+        var w = g.dizi.map(function () { return 100; }), x = el.closest('.pf-ters') ? g.L - isaret / boy : isaret / boy;
         w = dengele(g.dizi, w, g.L);
         for (var n = 0; n < 4; n++) {
           var sol = 0;
@@ -164,6 +165,14 @@
     window.addEventListener('resize', function () { sigdir(); });
     return {
       dalga: function () { if (azalt.matches || !gorundu || basla) return; supur = performance.now(); uyan(); },
+      yuksel: function () {
+        if (azalt.matches) return;
+        harfler.forEach(function (o) {
+          o.el.getAnimations().forEach(function (a) { a.cancel(); });
+          o.el.animate([{ opacity: 0, transform: 'translateY(.4em)' }, { opacity: 1, transform: 'none' }],
+            { duration: 900, delay: (o.i + o.s * 2) * 70, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', fill: 'backwards' });
+        });
+      },
       goster: function () { istendi = true; ac(); }
     };
   }
@@ -257,8 +266,8 @@
     (kok.hasAttribute('data-kaydir') ? kok : window).addEventListener('scroll', function () { if (acik) bak(document.elementFromPoint(x, y)); }, { passive: true });
   }
 
-  // Sürprizler: renk değiştiren bloklar, "ters" yazınca ters dönen sayfa, sayfa sonu notu
-  function surprizler(kok, devler, tazele, sondaMi) {
+  // Sürprizler: bloğa tıklayınca yeniden yükselen harfler, "ters" yazınca tersten yazılan başlıklar, sayfa sonu notu
+  function surprizler(kok, devler, sondaMi) {
     var not = document.createElement('div'), zaman = 0;
     not.className = 'pf-not'; not.setAttribute('role', 'status');
     document.body.appendChild(not);
@@ -267,21 +276,15 @@
     var ters = false;
     function cevir() {
       ters = !ters;
-      kok.querySelectorAll('.pf-bolum[data-theme],.pf-serit[data-theme]').forEach(function (b) {
-        if (b.classList.contains('pf-iletisim')) return;
-        b.setAttribute('data-theme', b.getAttribute('data-theme') === 'siyah' ? 'beyaz' : 'siyah');
-      });
-      tazele(); dalga();
-      soyle(ters ? 'Siyah beyaz oldu, beyaz siyah. Geri dönmek için yine aynısını yap.' : 'Her şey eski yerinde.');
+      kok.classList.toggle('pf-ters', ters);
+      devler.forEach(function (d) { d.api.yuksel(); });
+      soyle(ters ? 'Yazılar tersten yazıldı. Geri dönmek için yine aynısını yap.' : 'Her şey eski yerinde.');
     }
-    var CIFT = [['nar', 'kobalt'], ['cimen', 'limon'], ['kobalt', 'nar'], ['limon', 'cimen']], sira = 0;
+    var sira = 0;
     kok.addEventListener('click', function (e) {
       var blok = e.target.closest('.pf-dev .blok'); if (!blok) return;
-      var b = blok.closest('.pf-bolum'); sira++;
-      var c = CIFT[sira % CIFT.length];
-      if (b.classList.contains('pf-iletisim')) c = [['kobalt', 'murekkep'], ['limon', 'murekkep'], ['cimen', 'limon']][sira % 3];
-      b.style.setProperty('--renk', 'var(--' + c[0] + ')'); b.style.setProperty('--es', 'var(--' + c[1] + ')');
-      if (sira % 5 === 0) cevir(); else dalga();
+      if (++sira % 5 === 0) { cevir(); return; }
+      devler.forEach(function (d) { if (d.el.contains(blok)) d.api.yuksel(); });
     });
     var son = '';
     window.addEventListener('keydown', function (e) {
@@ -318,7 +321,7 @@
     var satirlar = Array.from(kok.querySelectorAll('.pf-is'));
     var foto = kok.querySelector('.pf-foto');
     var menu = kok.querySelector('.pf-menu');
-    var linkler = menu ? Array.from(menu.querySelectorAll('li a')).map(function (a) { return { a: a, b: kok.querySelector(a.getAttribute('href')) }; }) : [];
+    var linkler = menu ? Array.from(menu.querySelectorAll('li a[href^="#"]')).map(function (a) { return { a: a, b: kok.querySelector(a.getAttribute('href')) }; }) : [];
     kok.querySelectorAll('mark').forEach(function (m, i) { m.style.setProperty('--sira', i); });
 
     var goz = new IntersectionObserver(function (gelen) {
@@ -402,7 +405,7 @@
     });
     guncelle();
     imlec(kok);
-    surprizler(kok, devler, guncelle, function () {
+    surprizler(kok, devler, function () {
       return kaydiran ? kaydiran.scrollTop + kaydiran.clientHeight >= kaydiran.scrollHeight - 2 : window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
     });
   }

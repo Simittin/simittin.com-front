@@ -12,6 +12,7 @@ Tek sayfalık kişisel portfolyo. Angular 21. `npm start` ile http://localhost:4
 ## Sık yapılan işler
 
 - İsim, proje, e-posta, sosyal hesap, fotoğraf: `icerik.ts`. Fotoğraf dosyasını `public/` içine koy, `foto` alanına adını yaz.
+- CV: `public/cv.pdf` dosyasını aynı adla değiştir.
 - Sekme başlığı ve açıklama: `src/index.html`.
 - `pf-esnek` yazıları hem `data-yazi` içinde hem içteki `<span>` içinde aynı olmalı.
 - `angular.json` içindeki `inlineCritical: false` kalsın: açılırsa CSS geç yüklenir ve dev yazılar yanlış fontla ölçülür.
@@ -70,7 +71,7 @@ Beş hareket var, yenisini eklemeden önce bunlardan birini kullan.
 ## İmleç ve sürprizler
 
 - Fareyle gezende imleç bir ok ve peşinden esneyen renkli bir bloktur (`Imlec`). Blok, tıklanınca ne olacağını tek kelimeyle söyleyebilir.
-- Sayfada dört küçük sürpriz saklıdır (`Surprizler`). Yenisini eklersen kendiliğinden ses çıkarmasın, okumayı kesmesin ve geri alınabilsin.
+- Sayfada dört küçük sürpriz saklıdır (`Surprizler`): dev yazının bloğuna tıklayınca harfler yeniden yükselir; `ters` yazınca veya beşinci tıklamada başlıklar tersten yazılır; sayfa sonunda ısrar edince ve uzun süre beklenince birer not çıkar. Sürprizler renk değiştirmez. Yenisini eklersen kendiliğinden ses çıkarmasın, okumayı kesmesin ve geri alınabilsin.
 
 ## Yerleşim
 
@@ -94,5 +95,5 @@ Beş hareket var, yenisini eklemeden önce bunlardan birini kullan.
 
 ## Simgeler ve logo
 
-Simge seti ve logo yok. Gerektiğinde yazı veya düz renk bloğu kullan. İsim `dev` stiliyle düz yazılır ve logonun yerini tutar.
+Tek istisna İletişim'deki sosyal hesap logolarıdır: tek renk, yazıyla aynı renkte, `src/app/portfolyo/logolar.ts` içinde. Bunun dışında simge seti ve logo yok; gerektiğinde yazı veya düz renk bloğu kullan. İsim `dev` stiliyle düz yazılır ve logonun yerini tutar.
 

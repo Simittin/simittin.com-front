@@ -6,6 +6,7 @@
       <li><a href="#ben"><span class="pf-esnek" data-yazi="Ben kimim"><span>Ben kimim</span></span></a></li>
       <li><a href="#isler"><span class="pf-esnek" data-yazi="İşler"><span>İşler</span></span></a></li>
       <li><a href="#iletisim"><span class="pf-esnek" data-yazi="İletişim"><span>İletişim</span></span></a></li>
+      <li><a href="cv.pdf" target="_blank" rel="noopener" aria-label="CV, yeni sekmede açılır"><span class="pf-esnek" data-yazi="CV"><span>CV</span></span></a></li>
     </ul>
   </nav>
 
@@ -79,7 +80,8 @@
     </div>
     <ul class="pf-sosyal" data-gir style="--sira:2">
       @for (hesap of icerik.sosyal; track $index) {
-        <li><a [attr.href]="hesap.adres"><span class="pf-esnek" [attr.data-yazi]="hesap.ad"><span>{{ hesap.ad }}</span></span></a></li>
+        @let logo = logolar[hesap.ad.toLowerCase()];
+        <li><a [attr.href]="hesap.adres">@if (logo) {<svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="logo" /></svg>}<span class="pf-esnek" [attr.data-yazi]="hesap.ad"><span>{{ hesap.ad }}</span></span></a></li>
       }
     </ul>
   </section>

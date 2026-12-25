@@ -121,6 +121,10 @@
 .pf-imlec.yazili .kutu span{color:var(--renk-ustu-koyu);height:30px;max-width:200px;padding:0 10px}
 .pf-imlec.basili .kutu span{height:8px}
 
+/* Sürpriz: başlıklar tersten yazılır, gövde metni okunur kalır */
+.pf-ters .harfler{flex-direction:row-reverse}
+.pf-ters h2:not(.pf-dev),.pf-ters .isim,.pf-ters .pf-esnek>span{direction:rtl;unicode-bidi:bidi-override;text-align:left}
+
 /* Sürpriz notu */
 .pf-not{position:fixed;left:50%;top:var(--bosluk-1);z-index:99;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;padding:12px 20px;background:var(--limon);color:var(--renk-ustu-koyu);font:600 17px/1.35 var(--font-metin);transform:translate(-50%,-200%);visibility:hidden;transition:transform var(--sure-orta) var(--egri),visibility 0s var(--sure-orta)}
 .pf-not.acik{transform:translate(-50%,0);visibility:visible;transition:transform var(--sure-orta) var(--egri),visibility 0s}
@@ -133,7 +137,8 @@
 .pf-posta>a:first-child{font:650 clamp(22px,4cqi,40px)/1.2 var(--font-baslik);font-variation-settings:"wdth" 85;text-decoration-thickness:3px;text-underline-offset:.2em;overflow-wrap:anywhere;transition:font-variation-settings var(--sure-orta) var(--egri),text-decoration-thickness var(--sure-kisa) var(--egri)}
 .pf-fare .pf-posta>a:first-child:hover,.pf-posta>a:first-child:focus-visible{font-variation-settings:"wdth" 110;text-decoration-thickness:8px}
 .pf-sosyal{display:flex;flex-wrap:wrap;gap:0 var(--bosluk-3)}
-.pf-sosyal a{display:flex;align-items:center;min-height:44px;font-size:17px;text-underline-offset:.3em}
+.pf-sosyal a{display:flex;align-items:center;gap:var(--bosluk-1);min-height:44px;font-size:17px;text-underline-offset:.3em}
+.pf-sosyal svg{width:20px;height:20px;flex:none;fill:currentColor}
 .pf-fare .pf-sosyal a:hover .pf-esnek>span,.pf-sosyal a:focus-visible .pf-esnek>span{font-variation-settings:"wdth" 125}
 
 @container (max-width:760px){
