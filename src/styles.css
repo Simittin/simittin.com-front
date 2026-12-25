@@ -1,2 +1,4 @@
 html,body{margin:0}
+/* Arama motorları ve JavaScript'siz tarayıcılar için düz metin; Angular açılınca silinir */
+.js .on-metin{display:none}
 .pf{--pf-h:calc(100svh - 64px)}

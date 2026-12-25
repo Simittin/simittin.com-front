@@ -14,6 +14,8 @@ Tek sayfalık kişisel portfolyo ve sade bir admin sayfası. Angular 21. `npm st
 ## Dikkat
 
 - Metin, proje, bağlantı, fotoğraf ve CV `/admin` sayfasından değişir, koddan değil.
+- Yayında arka uç (`Sayfa.cs`) `index.html` içindeki `<!--meta-->` bölümünü ve `<app-root></app-root>` etiketini içerikle doldurur. İkisini de silme.
+- Paylaşım görseli `public/onizleme.png` (1200x630). İsim değişirse yenile.
 - Açılış perdesini `index.html` içindeki betik çizer, `portfolyo.js` yazı tipi inince kaldırır.
 - `pf-esnek` yazıları hem `data-yazi` içinde hem içteki `<span>` içinde aynı olmalı.
 - `angular.json` içindeki `inlineCritical: false` kalsın: açılırsa CSS geç yüklenir ve dev yazılar yanlış fontla ölçülür.

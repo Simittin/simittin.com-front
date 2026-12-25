@@ -11,6 +11,20 @@
   @if (oturum() && icerik(); as i) {
     <p><a href="/" target="_blank">Siteyi aç</a> <button type="button" (click)="cikis()">Çıkış yap</button></p>
 
+    <details>
+      <summary>Ziyaretler (ziyaret olan son 30 gün)</summary>
+      <table>
+        <thead><tr><th>Gün</th><th>Ziyaretçi</th><th>Sayfa açılışı</th></tr></thead>
+        <tbody>
+          @for (z of ziyaretler(); track z.gun) {
+            <tr><td>{{ z.gun }}</td><td>{{ z.tekil }}</td><td>{{ z.goruntulenme }}</td></tr>
+          } @empty {
+            <tr><td colspan="3">Henüz ziyaret yok.</td></tr>
+          }
+        </tbody>
+      </table>
+    </details>
+
     <fieldset>
       <legend>Giriş</legend>
       <label>Ad <input [(ngModel)]="i.ad"></label>

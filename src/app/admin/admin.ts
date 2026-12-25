@@ -15,6 +15,7 @@ export class Admin {
   protected readonly icerik = signal<Icerik | null>(null);
   protected readonly mesaj = signal('');
   protected readonly mesgul = signal(false);
+  protected readonly ziyaretler = signal<{ gun: string; goruntulenme: number; tekil: number }[]>([]);
   protected sifre = '';
   // Düz metin olarak düzenlenen iki alan
   protected serit = '';
@@ -88,6 +89,7 @@ export class Admin {
     const icerik: Icerik = await (await this.denetle(await fetch('/api/icerik'))).json();
     this.serit = icerik.serit.join('\n');
     this.ifade = icerik.ifade.map((p) => (p.boyali ? `*${p.metin}*` : p.metin)).join('');
+    this.ziyaretler.set(await (await this.denetle(await fetch('/api/ziyaret'))).json());
     this.icerik.set(icerik);
     this.kayitli = JSON.stringify(this.topla());
   }

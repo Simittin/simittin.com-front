@@ -1,0 +1,37 @@
+# main'e her push'ta derler. Sunucu ayarları girilmişse ardından yayınlar.
+# Repo ayarları > Secrets and variables > Actions:
+#   Variables: SUNUCU          kullanici@adres
+#   Secrets:   SUNUCU_ANAHTAR  yayın için ayrılmış SSH özel anahtarı
+#              SUNUCU_KIMLIK   "ssh-keyscan adres" çıktısı
+name: Yayınla
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: yayinla-${{ github.ref }}
+jobs:
+  yayinla:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Sunucuya gönder
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.SUNUCU != ''
+        env:
+          SUNUCU: ${{ vars.SUNUCU }}
+          ANAHTAR: ${{ secrets.SUNUCU_ANAHTAR }}
+          KIMLIK: ${{ secrets.SUNUCU_KIMLIK }}
+        run: |
+          install -d -m 700 ~/.ssh
+          (umask 077; echo "$ANAHTAR" > ~/.ssh/id_ed25519)
+          echo "$KIMLIK" > ~/.ssh/known_hosts
+          rsync -rlt --delay-updates --delete-after dist/simittin-front/browser/ "$SUNUCU:/srv/simittin/site/"
