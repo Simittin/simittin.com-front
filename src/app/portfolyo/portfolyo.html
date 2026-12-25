@@ -1,0 +1,86 @@
+<main class="pf" data-theme="siyah">
+  <nav class="pf-menu" aria-label="Bölümler">
+    <a class="ad" href="#giris">{{ icerik.ad }} {{ icerik.soyad }}</a>
+    <ul>
+      <li><a href="#giris"><span class="pf-esnek" data-yazi="Giriş"><span>Giriş</span></span></a></li>
+      <li><a href="#ben"><span class="pf-esnek" data-yazi="Ben kimim"><span>Ben kimim</span></span></a></li>
+      <li><a href="#isler"><span class="pf-esnek" data-yazi="İşler"><span>İşler</span></span></a></li>
+      <li><a href="#iletisim"><span class="pf-esnek" data-yazi="İletişim"><span>İletişim</span></span></a></li>
+    </ul>
+  </nav>
+
+  <section class="pf-bolum pf-giris" id="giris" data-theme="siyah" data-perdesiz>
+    <h1 class="pf-dev" [attr.data-esne]="icerik.ad + '|' + icerik.soyad">{{ icerik.ad }} {{ icerik.soyad }}</h1>
+    <div class="alt">
+      <p data-gir>{{ icerik.tanitim }}</p>
+      <div data-gir style="--sira:2">
+        <a class="pf-dugme" href="#isler"><span class="pf-esnek" data-yazi="İşlerimi gör"><span>İşlerimi gör</span></span></a>
+        <a class="pf-dugme cizgili" href="#iletisim"><span class="pf-esnek" data-yazi="Bana yaz"><span>Bana yaz</span></span></a>
+      </div>
+    </div>
+  </section>
+
+  <div class="pf-serit" data-theme="siyah">
+    <div class="akan">
+      <ul>
+        @for (kelime of icerik.serit; track $index) {
+          <li>{{ kelime }}</li>
+        }
+      </ul>
+    </div>
+  </div>
+
+  <section class="pf-bolum pf-ben" id="ben" data-theme="beyaz">
+    <h2 data-gir>Ben kimim</h2>
+    <div class="duzen">
+      <div>
+        <p class="ifade" data-gir>
+          @for (parca of icerik.ifade; track $index) {
+            @if (parca.boyali) {
+              <mark>{{ parca.metin }}</mark>
+            } @else {
+              <ng-container>{{ parca.metin }}</ng-container>
+            }
+          }
+        </p>
+        <p class="metin" data-gir style="--sira:2">{{ icerik.hakkimda }}</p>
+        <dl class="pf-bilgi" data-gir style="--sira:3">
+          @for (bilgi of icerik.bilgiler; track $index) {
+            <div><dt>{{ bilgi.baslik }}</dt><dd>{{ bilgi.deger }}</dd></div>
+          }
+        </dl>
+      </div>
+      <figure class="pf-foto" data-gir style="--sira:1">
+        @if (icerik.foto) {
+          <img [src]="icerik.foto" [alt]="icerik.ad + ' ' + icerik.soyad">
+        } @else {
+          <div class="yer">Fotoğrafın buraya gelecek</div>
+        }
+      </figure>
+    </div>
+  </section>
+
+  <section class="pf-bolum pf-isler" id="isler" data-theme="siyah">
+    <h2 data-gir>İşler</h2>
+    <ul>
+      @for (is of icerik.isler; track $index) {
+        <li data-gir [style.--sira]="$index">
+          <a class="pf-is" [attr.href]="is.adres"><span class="isim">{{ is.ad }}</span><span class="tur">{{ is.tur }}</span><span class="yil">{{ is.yil }}</span></a>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section class="pf-bolum pf-iletisim" id="iletisim" data-theme="beyaz">
+    <h2 class="pf-dev" data-esne="Bana|yaz">Bana yaz</h2>
+    <div class="pf-posta" data-gir>
+      <a [attr.href]="'mailto:' + icerik.eposta">{{ icerik.eposta }}</a>
+      <button class="pf-dugme" type="button" [attr.data-kopyala]="icerik.eposta" aria-live="polite"><span class="pf-esnek" data-yazi="Adresi kopyala"><span>Adresi kopyala</span></span></button>
+    </div>
+    <ul class="pf-sosyal" data-gir style="--sira:2">
+      @for (hesap of icerik.sosyal; track $index) {
+        <li><a [attr.href]="hesap.adres"><span class="pf-esnek" [attr.data-yazi]="hesap.ad"><span>{{ hesap.ad }}</span></span></a></li>
+      }
+    </ul>
+  </section>
+</main>

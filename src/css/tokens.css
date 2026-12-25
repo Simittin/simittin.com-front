@@ -1,0 +1,112 @@
+/* Renkler, yazılar, boşluklar ve süreler. Bir rengi değiştirmek için burayı düzenle. */
+:root,[data-theme="beyaz"]{
+  --zemin:#ffffff;
+  --murekkep:#0b0b0b;
+  --sonuk:#5f5f5f;
+  --cizgi:#d6d6d6;
+  --nar:#ff4a1c;
+  --cimen:#00b368;
+  --kobalt:#3d5aff;
+  --limon:#ffd60a;
+  --sakiz:#ff9ed2;
+  --renk-ustu-koyu:#0b0b0b;
+  --renk-ustu-acik:#ffffff;
+}
+[data-theme="siyah"]{
+  --zemin:#0b0b0b;
+  --murekkep:#ffffff;
+  --sonuk:#a6a6a6;
+  --cizgi:#333333;
+  --nar:#ff4a1c;
+  --cimen:#00b368;
+  --kobalt:#3d5aff;
+  --limon:#ffd60a;
+  --sakiz:#ff9ed2;
+  --renk-ustu-koyu:#0b0b0b;
+  --renk-ustu-acik:#ffffff;
+}
+:root{
+  --bosluk-1:8px;
+  --bosluk-2:16px;
+  --bosluk-3:32px;
+  --bosluk-4:64px;
+  --bosluk-5:128px;
+  --kose-duz:0px;
+  --sure-kisa:220ms;
+  --sure-orta:520ms;
+  --sure-uzun:900ms;
+  --ara:70ms;
+  --egri:cubic-bezier(0.2, 0.8, 0.2, 1);
+  --font-baslik:"Anybody", "Arial Black", sans-serif;
+  --font-metin:"Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
+}
+.dev{
+  font-family:var(--font-baslik);
+  font-size:160px;
+  line-height:0.95;
+  font-weight:800;
+  letter-spacing:-0.02em
+}
+.bolum{
+  font-family:var(--font-baslik);
+  font-size:64px;
+  line-height:1;
+  font-weight:750;
+  letter-spacing:-0.02em
+}
+.ifade{
+  font-family:var(--font-baslik);
+  font-size:40px;
+  line-height:1.2;
+  font-weight:600;
+  letter-spacing:-0.01em
+}
+.govde{
+  font-family:var(--font-metin);
+  font-size:18px;
+  line-height:1.55;
+  font-weight:400;
+  letter-spacing:0
+}
+.dugme{
+  font-family:var(--font-metin);
+  font-size:17px;
+  line-height:1.2;
+  font-weight:600;
+  letter-spacing:0
+}
+.etiket{
+  font-family:var(--font-metin);
+  font-size:15px;
+  line-height:1.35;
+  font-weight:500;
+  letter-spacing:0
+}
+@font-face{
+  font-family:"Anybody";
+  src:url(../fonts/Anybody-latin.woff2);
+  font-weight:100 900;
+  font-display:swap;
+  unicode-range:U+0-FF, U+131, U+152-153, U+2BC, U+2C6, U+2DA, U+2DC, U+2009, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212
+}
+@font-face{
+  font-family:"Anybody";
+  src:url(../fonts/Anybody-latin-ext.woff2);
+  font-weight:100 900;
+  font-display:swap;
+  unicode-range:U+100-130, U+132-148, U+14A-151, U+154-17E, U+20BA
+}
+@font-face{
+  font-family:"Hanken Grotesk";
+  src:url(../fonts/HankenGrotesk-latin.woff2);
+  font-weight:100 900;
+  font-display:swap;
+  unicode-range:U+0-FF, U+131, U+152-153, U+2BC, U+2C6, U+2DA, U+2DC, U+2009, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212
+}
+@font-face{
+  font-family:"Hanken Grotesk";
+  src:url(../fonts/HankenGrotesk-latin-ext.woff2);
+  font-weight:100 900;
+  font-display:swap;
+  unicode-range:U+100-130, U+132-148, U+14A-151, U+154-17E, U+20BA
+}
