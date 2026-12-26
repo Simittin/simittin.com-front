@@ -1,6 +1,6 @@
 # Portfolyo sitesi
 
-Tek sayfalık kişisel portfolyo ve sade bir admin sayfası. Angular 21. `npm start` ile http://localhost:4200 adresinde açılır; `/api` istekleri `proxy.conf.json` ile http://localhost:5234 adresindeki arka uca gider.
+Tek sayfalık kişisel portfolyo ve sade bir admin sayfası. Angular 21. `npm start` ile http://localhost:4200 adresinde açılır; `/api` istekleri `proxy.conf.mjs` ile http://localhost:5234 adresindeki arka uca gider.
 
 - `src/main.ts`: adrese göre siteyi veya admin'i açar. Router yok; admin kodu yalnızca `/admin` açılınca iner.
 - `src/app/icerik.ts`: içeriğin yapısı. Arka uçtaki `Icerik.cs` ile aynı kalmalı.
@@ -51,7 +51,7 @@ Renkler düz ve dolu bloklar olarak girer. Gradyan, gölge ve yarı saydam renk 
 - Başlıklar Anybody ile, gerisi Hanken Grotesk ile yazılır.
 - Anybody'nin harf genişliği değişir. Genişliği 50 ile 150 arasında tam sayı ver; hareket eden yazıda `--gen` değişkenini kullan. Küsuratlı değer her karede yeni font ürettirir ve sayfayı takar. `public/fonts` içindeki `-v4` dosyalarında “i” ve “İ” harflerinin noktası düzeltildi (aslında genişleyince bozuluyor); yazı tipini aslıyla değiştirme.
 - Bir genişliğin ilk çizimi pahalıdır. `portfolyo.js` içindeki `isit` kullanılacak genişlikleri boş anlarda önceden üretir; yeni bir hareketli yazı veya `--gen` aralığı eklersen oradaki listeye de ekle.
-- Türkçe harfler (ğ, Ğ, ş, Ş, İ, ₺) küçük `-turkce-` dosyalarındadır, `latin-ext` yalnızca başka dillerin harfleri için iner. Tarayıcı yazı tiplerini bir yıl saklar: dosyayı değiştirirsen adındaki sürümü artır.
+- Türkçe harfler (ğ, Ğ, ş, Ş, İ, ₺) küçük `-turkce-` dosyalarındadır, `latin-ext` yalnızca başka dillerin harfleri için iner. Tarayıcı yazı tiplerini bir yıl saklar: dosyayı değiştirirsen adındaki sürümü artır, `public/404.html` içindeki adları da güncelle.
 - Dar harf dinlenen, geniş harf seçili demektir. Menüde, düğmede ve proje adında bu anlam aynıdır.
 - `dev` stilini sayfada bir kez kullan: İletişim'deki çağrı. Giriş'te onun yerini borsa grafiği tutar; isim yanında düz başlıktır.
 - Dev yazının yanındaki blok düz renk değil kare dokusudur (`kareler`): harflerin yanında dolu, uzaklaştıkça küçülür, imlecin altında tersine döner. Bölümün iki renginden başkasını kullanmaz.
