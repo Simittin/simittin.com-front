@@ -17,7 +17,8 @@
       var ana = new Path2D(), diger = new Path2D();
       var satir = Math.max(3, Math.round(boy / (boy < 100 ? 16 : 24))), h = boy / satir, sutun = Math.max(1, Math.round(en / h)), w = en / sutun;
       var yari = Math.max(boy * 0.55, 36), r = halka ? (t - halka.t) / 900 * halka.son : 0;
-      c.clearRect(0, 0, en, boy);
+      // Ekran ölçeği küsuratlıysa tuval 1 pikselden az taşar, kenarda kalıntı birikmesin
+      c.clearRect(0, 0, en + 1, boy + 1);
       for (var i = 0; i < sutun; i++) for (var j = 0; j < satir; j++) {
         var mx = (i + 0.5) * w, my = (j + 0.5) * h, b = 1 - 0.85 * Math.pow((i + 0.5) / sutun, 0.8);
         var d = Math.hypot(mx - x, my - y) / yari, e = guc * Math.exp(-d * d);
@@ -98,7 +99,8 @@
       var yol = [new Path2D(), new Path2D(), new Path2D()], n = mumlar.length, bas = en - n * GEN * h + h + kayma;
       var acilis = azalt.matches ? 1 : !acildi ? 0 : basla ? (t - basla) / ACILIS : 1;
       function kareCiz(y, sol, j, b) { var s = h * b; if (s > 0.3) y.rect(sol + (h - s) / 2, j * h + (h - s) / 2, s, s); }
-      c.clearRect(0, 0, en, boy);
+      // Ekran ölçeği küsuratlıysa tuval 1 pikselden az taşar, kenarda kalıntı birikmesin
+      c.clearRect(0, 0, en + 1, boy + 1);
       if (en) c.drawImage(izgara, 0, 0, en, boy);
       mumlar.forEach(function (m, i) {
         var g = yumusa((acilis * 1.3 - i / n) / 0.3); if (!g) return;
