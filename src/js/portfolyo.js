@@ -11,7 +11,8 @@
     var tuval = document.createElement('canvas'), c = tuval.getContext('2d');
     blok.appendChild(tuval);
     var en = 0, boy = 0, renk = '', es = '', raf = 0, onceki = 0, x = 0, y = 0, hx = 0, hy = 0, guc = 0, hguc = 0, halka = null;
-    function piksel(v) { var d = window.devicePixelRatio || 1; return Math.round(v * d) / d; }
+    var oran = 1;
+    function piksel(v) { return Math.round(v * oran) / oran; }
     function ciz(t) {
       var ana = new Path2D(), diger = new Path2D();
       var satir = Math.max(3, Math.round(boy / (boy < 100 ? 16 : 24))), h = boy / satir, sutun = Math.max(1, Math.round(en / h)), w = en / sutun;
@@ -30,13 +31,13 @@
       c.fillStyle = es; c.fill(diger);
     }
     function boyutla() {
-      var d = window.devicePixelRatio || 1;
+      oran = window.devicePixelRatio || 1;
       en = blok.clientWidth; boy = blok.clientHeight;
       if (!en || !boy) return;
       var s = getComputedStyle(blok);
       renk = s.getPropertyValue(cift ? '--es' : '--renk'); es = s.getPropertyValue(cift ? '--renk' : '--es');
-      tuval.width = Math.round(en * d); tuval.height = Math.round(boy * d);
-      c.setTransform(d, 0, 0, d, 0, 0);
+      tuval.width = Math.round(en * oran); tuval.height = Math.round(boy * oran);
+      c.setTransform(oran, 0, 0, oran, 0, 0);
       ciz(performance.now());
     }
     function kare(t) {
@@ -72,13 +73,13 @@
   }
 
   // Borsa grafiği: karelerden mumlar. Yükselen `es`, düşen `renk`, ortalama çizgisi `murekkep`.
-  // Son mum imlecin yüksekliğini izler, imleç gezdikçe kapanır ve yenisi açılır; imleç durunca grafik de durur.
+  // Kendi kendine akar: son mum oynar, kapanır, yenisi açılır. Ekranda değilken durur.
   function grafik(el) {
     var tuval = document.createElement('canvas'), c = tuval.getContext('2d'), izgara = document.createElement('canvas');
     el.appendChild(tuval);
     var en = 0, boy = 0, h = 0, satir = 0, mumlar = [], renkler = [], raf = 0, onceki = 0;
-    var hazir = false, istendi = false, acildi = false, basla = 0, hedef = null, sonHareket = 0, gecen = 0, kayma = 0, sira = 0;
-    var ACILIS = 1200, MUM = 380, GEN = 4, ORT = 5;
+    var hazir = false, istendi = false, acildi = false, basla = 0, kaydi = -1e4, gecen = 0, kayma = 0, sira = 0;
+    var ACILIS = 1200, MUM = 950, gorunur = false, yon = null, GEN = 4, ORT = 5;
     function yumusa(v) { v = kis(v, 0, 1); return v * v * (3 - 2 * v); }
     // Her açılışta aynı grafik: rastgele değil, sayı dizisinden
     function sayi(i) { return Math.abs(Math.sin(i * 127.1 + 11.7) * 43758.5453) % 1; }
@@ -134,16 +135,20 @@
     }
     function kare(t) {
       raf = 0;
+      // Kaydırırken bekler, kareler kaydırmaya kalır
+      if (acildi && !basla && t - kaydi < 150) { onceki = 0; if (gorunur) uyan(); return; }
       var dt = onceki ? Math.min(50, t - onceki) : 16, surer = false, son = mumlar[mumlar.length - 1];
       onceki = t;
       if (basla) { if (t - basla > ACILIS) basla = 0; surer = true; }
-      else if (hedef !== null) {
-        var fark = hedef - son.kapa, gezer = t - sonHareket < 160;
-        if (Math.abs(fark) > 0.002) { son.kapa += fark * (1 - Math.exp(-dt / 90)); surer = true; }
+      else if (acildi && gorunur && !azalt.matches) {
+        // Yeni mumun gideceği yer: rastgele adım, ortadan uzaklaştıkça geri çekilir
+        if (yon === null) yon = kis(son.kapa + (sayi(sira * 5 + 3) - 0.5) * 0.4 + (0.55 - son.kapa) * 0.25, 0.1, 0.9);
+        var hedef = yon + 0.05 * Math.sin(t / 170) * (1 - gecen / MUM);
+        son.kapa += (hedef - son.kapa) * (1 - Math.exp(-dt / 260));
         son.ust = Math.max(son.ust, son.kapa); son.alt = Math.min(son.alt, son.kapa);
-        if (gezer) { gecen += dt; surer = true; }
+        gecen += dt; surer = true;
         if (gecen > MUM) {
-          gecen = 0; kayma += GEN * h; fitil(son, sira++); mumlar.shift();
+          gecen = 0; yon = null; kayma += GEN * h; fitil(son, sira++); mumlar.shift();
           mumlar.push({ ac: son.kapa, kapa: son.kapa, ust: son.kapa + 0.01, alt: son.kapa - 0.01 });
         }
       }
@@ -154,22 +159,16 @@
     function uyan() { if (!raf) raf = requestAnimationFrame(kare); }
     function ac() { if (acildi || !hazir || !istendi) return; acildi = true; basla = performance.now(); uyan(); }
     // Baştan çizer
-    function yenile() { if (azalt.matches || !acildi) return; hedef = null; kayma = 0; kur(); basla = performance.now(); uyan(); }
-    function izle(e) {
-      if (azalt.matches || !acildi) return;
-      var r = el.getBoundingClientRect();
-      hedef = kis(1 - ((e.clientY - r.top) / r.height - 0.04) / 0.92, 0.02, 0.98); sonHareket = performance.now(); uyan();
-    }
-    (el.closest('.pf-bolum') || el).addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') izle(e); });
-    // Parmak: grafiğe dokun veya yana sürükle, dikey kaydırma sayfada kalır
-    ['pointerdown', 'pointermove'].forEach(function (ad) { el.addEventListener(ad, function (e) { if (e.pointerType !== 'mouse') izle(e); }); });
-    azalt.addEventListener('change', function () { hedef = null; uyan(); });
+    function yenile() { if (azalt.matches || !acildi) return; yon = null; gecen = 0; kayma = 0; kur(); basla = performance.now(); uyan(); }
+    azalt.addEventListener('change', uyan);
+    window.addEventListener('scroll', function () { kaydi = performance.now(); }, { passive: true });
+    new IntersectionObserver(function (g) { gorunur = g[g.length - 1].isIntersecting; if (gorunur) uyan(); }).observe(el);
     if (window.ResizeObserver) new ResizeObserver(function () { if (Math.abs(el.clientWidth - en) > 1 || !dokunmatik.matches && Math.abs(el.clientHeight - boy) > 1) boyutla(); }).observe(el);
     boyutla();
     // Açılış perdesiyle birlikte başlar
     var kalkti = function () { hazir = true; ac(); };
     if (document.fonts) document.fonts.load('800 100px Anybody').then(kalkti, kalkti); else kalkti();
-    return { dalga: yenile, yuksel: yenile, goster: function () { istendi = true; ac(); } };
+    return { dalga: function () {}, yuksel: yenile, goster: function () { istendi = true; ac(); } };
   }
 
   // Dev yazı: harf genişliği (50-150) imlece veya parmağa göre dağılır.
@@ -380,9 +379,11 @@
   function serit(el) {
     var akan = el.querySelector('.akan'), ilk = akan.querySelector('ul');
     for (var k = 0; k < 3; k++) { var kopya = ilk.cloneNode(true); kopya.setAttribute('aria-hidden', 'true'); akan.appendChild(kopya); }
-    var x = 0, hiz = 0, raf = 0;
+    var x = 0, hiz = 0, raf = 0, en = ilk.offsetWidth || 1;
+    // Genişlik her karede değil, değişince ölçülür
+    if (window.ResizeObserver) new ResizeObserver(function () { en = ilk.offsetWidth || 1; }).observe(ilk);
     function kare() {
-      raf = 0; var en = ilk.offsetWidth || 1;
+      raf = 0;
       x = (((x + hiz) % en) + en) % en; hiz *= 0.985;
       akan.style.transform = 'translate3d(' + (-x) + 'px,0,0)';
       if (Math.abs(hiz) > 0.05) raf = requestAnimationFrame(kare);
@@ -487,6 +488,34 @@
         setTimeout(function () { cagri.api.yazi(cagri.el.getAttribute('data-esne')); }, 3600);
       }
     }, { passive: true });
+  }
+
+  // Tarayıcı bir harf genişliğini ilk kez çizerken fontu yeniden üretir (yaklaşık 1,5 ms), sonra önbellekten alır.
+  // Hareketli yazıların genişlikleri boş anlarda önceden üretilir, yoksa ilk kaydırma ve ilk hover takılır.
+  function isit(kok) {
+    if (azalt.matches) return;
+    var bosta = window.requestIdleCallback || function (f) { setTimeout(function () { f({ timeRemaining: function () { return 5; } }); }, 30); };
+    var e = document.createElement('div'), isler = [];
+    e.setAttribute('aria-hidden', 'true');
+    e.style.cssText = 'position:fixed;top:0;left:0;width:0;height:0;contain:strict;visibility:hidden;white-space:nowrap';
+    // Sayfadaki sırayla: seçici, en dar, en geniş (--gen değerleri portfolyo.css içinde)
+    [['.pf-bolum h2:not(.pf-dev)', 50, 100], ['.pf-is .isim', 60, 105], ['.pf-dev', 50, 150], ['.pf-esnek>span', 65, 125]].forEach(function (t) {
+      var hepsi = Array.from(kok.querySelectorAll(t[0])); if (!hepsi.length) return;
+      var s = getComputedStyle(hepsi[0]), yazi = Array.from(new Set(hepsi.map(function (a) { return a.textContent; }).join(''))).join('');
+      for (var w = t[1]; w <= t[2]; w++) isler.push([yazi, s.fontWeight + ' ' + s.fontSize + ' ' + s.fontFamily, w]);
+    });
+    document.body.appendChild(e);
+    // Bir adım ancak öncekinin süresi kadar boşluk varsa çalışır: yavaş telefonda kaydırmayla yarışmaz
+    var n = 0, sonSure = 3;
+    bosta(function adim(sure) {
+      while (n < isler.length && sure.timeRemaining() > sonSure) {
+        var i = isler[n++], t = performance.now();
+        e.textContent = i[0]; e.style.font = i[1]; e.style.fontVariationSettings = '"wdth" ' + i[2];
+        e.getBoundingClientRect();
+        sonSure = Math.max(2, performance.now() - t);
+      }
+      if (n < isler.length) bosta(adim); else e.remove();
+    });
   }
 
   function baslat(kok) {
@@ -604,6 +633,7 @@
     });
     guncelle();
     imlec(kok);
+    if (document.fonts) document.fonts.load('800 100px Anybody').then(function () { isit(kok); });
     surprizler(kok, devler, function () {
       return kaydiran ? kaydiran.scrollTop + kaydiran.clientHeight >= kaydiran.scrollHeight - 2 : window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
     });

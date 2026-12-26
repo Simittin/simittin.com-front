@@ -29,7 +29,7 @@ Tek sayfa üzerinde aşağı doğru akan kişisel portfolyo için kurallar. Sayf
 
 - **Önce siyah beyaz.** Bir bölümün en az dörtte üçü `zemin` ve `murekkep` olarak kalır. Renk hiçbir bölümde zemin olmaz.
 - **Renk çift gelir ve uyumsuzdur.** Her bölüm kendi rengini ve aykırı eşini kullanır. Üçüncü bir renk ekleme.
-- **Hareket bir şeye cevap verir.** Kaydırmaya, imlece veya bölümün görünmesine. Kendi kendine sonsuza dek dönen bir şey olmaz.
+- **Hareket bir şeye cevap verir.** Kaydırmaya, imlece veya bölümün görünmesine. Kendi kendine sonsuza dek dönen bir şey olmaz; tek istisna Giriş'teki borsa grafiğidir.
 
 ## Bölümler ve renkler
 
@@ -50,10 +50,12 @@ Renkler düz ve dolu bloklar olarak girer. Gradyan, gölge ve yarı saydam renk 
 
 - Başlıklar Anybody ile, gerisi Hanken Grotesk ile yazılır.
 - Anybody'nin harf genişliği değişir. Genişliği 50 ile 150 arasında tam sayı ver; hareket eden yazıda `--gen` değişkenini kullan. Küsuratlı değer her karede yeni font ürettirir ve sayfayı takar. `public/fonts` içindeki `-v4` dosyalarında “i” ve “İ” harflerinin noktası düzeltildi (aslında genişleyince bozuluyor); yazı tipini aslıyla değiştirme.
+- Bir genişliğin ilk çizimi pahalıdır. `portfolyo.js` içindeki `isit` kullanılacak genişlikleri boş anlarda önceden üretir; yeni bir hareketli yazı veya `--gen` aralığı eklersen oradaki listeye de ekle.
+- Türkçe harfler (ğ, Ğ, ş, Ş, İ, ₺) küçük `-turkce-` dosyalarındadır, `latin-ext` yalnızca başka dillerin harfleri için iner. Tarayıcı yazı tiplerini bir yıl saklar: dosyayı değiştirirsen adındaki sürümü artır.
 - Dar harf dinlenen, geniş harf seçili demektir. Menüde, düğmede ve proje adında bu anlam aynıdır.
 - `dev` stilini sayfada bir kez kullan: İletişim'deki çağrı. Giriş'te onun yerini borsa grafiği tutar; isim yanında düz başlıktır.
 - Dev yazının yanındaki blok düz renk değil kare dokusudur (`kareler`): harflerin yanında dolu, uzaklaştıkça küçülür, imlecin altında tersine döner. Bölümün iki renginden başkasını kullanmaz.
-- Giriş'teki borsa grafiği (`grafik`) aynı kare dokusundan çizilir: yükselen mum `kobalt`, düşen `nar`, ortalama çizgisi `murekkep`. Açılışta soldan sağa çizilir. Son mum imlecin veya parmağın yüksekliğini izler; hareket sürdükçe yeni mum açılır, durunca grafik de durur. Veri gerçek değildir.
+- Giriş'teki borsa grafiği (`grafik`) aynı kare dokusundan çizilir: yükselen mum `kobalt`, düşen `nar`, ortalama çizgisi `murekkep`. Açılışta soldan sağa çizilir. Sonra kendi kendine akar, imlece ve parmağa tepki vermez. Ekranda değilken, sayfa kayarken ve hareket azaltma açıkken durur. Veri gerçek değildir.
 - Tamamı büyük harfle yazma. İ, ı, ğ ve ş harflerini olduğu gibi bırak.
 
 ## Hareket

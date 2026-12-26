@@ -57,10 +57,11 @@
 
 /* İlk görünüş: yalnızca script çalışınca gizlenir */
 .pf-js [data-gir]{opacity:0;transform:translateY(40px);transition:opacity var(--sure-uzun) var(--egri),transform var(--sure-uzun) var(--egri);transition-delay:calc(var(--sira,0)*var(--ara))}
-.pf-js :is(h1,h2)[data-gir]{--gen:50;transition:opacity var(--sure-uzun) var(--egri),transform var(--sure-uzun) var(--egri),--gen var(--sure-uzun) var(--egri)}
+.pf-js h2[data-gir]{--gen:50;transition:opacity var(--sure-uzun) var(--egri),transform var(--sure-uzun) var(--egri),--gen var(--sure-uzun) var(--egri)}
 .pf-js [data-gir].geldi{opacity:1;transform:none}
+/* Ad açılışta genişler: grafikle aynı anda çalıştığı için font yerine transform kullanır */
+.pf-js h1[data-gir]{transform:translateY(40px) scaleX(.7);transform-origin:left}
 .pf-js h2[data-gir].geldi{--gen:100}
-.pf-js h1[data-gir].geldi{--gen:85}
 
 /* Dev yazı: harfler ve blok aynı satırı paylaşır */
 .pf-dev{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;font:800 160px/.95 var(--font-baslik);letter-spacing:-.02em}
@@ -77,7 +78,7 @@
 .pf-giris p{max-width:34ch;margin-top:var(--bosluk-3);font-size:clamp(18px,2.2cqi,24px);line-height:1.4}
 .pf-giris .dugmeler{display:flex;gap:var(--bosluk-2);flex-wrap:wrap;margin-top:var(--bosluk-3)}
 /* Karelerden borsa grafiği */
-.pf-grafik{order:1;align-self:center;position:relative;width:48cqi;height:calc(var(--pf-h,100svh) - 64px);touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+.pf-grafik{order:1;align-self:center;position:relative;width:48cqi;height:calc(var(--pf-h,100svh) - 64px)}
 .pf-grafik canvas{position:absolute;inset:0;width:100%;height:100%}
 
 /* Şerit */
@@ -194,9 +195,8 @@
  .pf-acilis{display:none}
  .pf-imlec,.pf-imlec *{transition:none!important}
  .pf *,.pf *::before,.pf *::after{transition:none!important;animation:none!important}
- .pf-js [data-gir]{opacity:1;transform:none}
+ .pf-js [data-gir],.pf-js h1[data-gir]{opacity:1;transform:none}
  .pf-js h2[data-gir]{--gen:100}
- .pf-js h1[data-gir]{--gen:85}
  .pf-ben mark{background-size:100% 100%;color:var(--renk-ustu-koyu)}
  .pf-perde{display:none}
  .pf-dugme:active{transform:none}

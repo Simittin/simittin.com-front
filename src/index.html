@@ -8,6 +8,12 @@
   <!--/meta-->
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    // Açılış perdesi bu yazı tiplerini bekler. Betik CSS'ten önce durur, yoksa indirme CSS'in inmesini bekler.
+    if (!location.pathname.startsWith('/admin')) ['latin', 'turkce'].forEach(function (d) {
+      document.head.insertAdjacentHTML('beforeend', '<link rel="preload" href="/fonts/Anybody-' + d + '-v4.woff2" as="font" type="font/woff2" crossorigin>');
+    });
+  </script>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
 </head>
@@ -18,8 +24,6 @@
     if (!location.pathname.startsWith('/admin')) {
       // Yenileyince kaldığı yerden değil en üstten açılır
       history.scrollRestoration = 'manual';
-      // Açılış perdesi bu yazı tipini bekler; CSS'in keşfetmesini bekleme
-      document.head.insertAdjacentHTML('beforeend', '<link rel="preload" href="fonts/Anybody-latin-v4.woff2" as="font" type="font/woff2" crossorigin>');
       document.body.insertAdjacentHTML('beforeend', '<div class="pf-acilis" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>');
       // Yayında arka uç içeriği sayfaya gömer (Sayfa.cs); geliştirirken istekle alınır
       var gomulu = document.getElementById('icerik');
