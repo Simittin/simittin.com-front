@@ -13,7 +13,6 @@ if (location.pathname.startsWith('/admin')) {
 } else {
   icerikIstegi
     .then((icerik) => {
-      document.title = `${icerik.ad} ${icerik.soyad}`;
       document.querySelector('meta[name=description]')!.setAttribute('content', icerik.tanitim);
       return bootstrapApplication(PortfolyoSayfasi, {
         providers: [...appConfig.providers, { provide: ICERIK, useValue: icerik }],

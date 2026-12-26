@@ -25,4 +25,4 @@ npm start
 | `src/css`, `src/js` | Tasarım ve animasyonlar |
 | `CLAUDE.md` | Tasarım kuralları |
 
-Yazı tipleri Anybody ve Hanken Grotesk (SIL OFL, lisansları `public/fonts` içinde). Logolar [Simple Icons](https://simpleicons.org).
+Yazı tipleri Anybody ve Hanken Grotesk (SIL OFL, lisansları `public/fonts` içinde; Anybody'de “i” ve “İ” noktaları düzeltildi). Logolar [Simple Icons](https://simpleicons.org).

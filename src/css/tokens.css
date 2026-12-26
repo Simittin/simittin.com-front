@@ -84,14 +84,14 @@
 }
 @font-face{
   font-family:"Anybody";
-  src:url(/fonts/Anybody-latin.woff2);
+  src:url(/fonts/Anybody-latin-v4.woff2);
   font-weight:100 900;
   font-display:swap;
   unicode-range:U+0-FF, U+131, U+152-153, U+2BC, U+2C6, U+2DA, U+2DC, U+2009, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212
 }
 @font-face{
   font-family:"Anybody";
-  src:url(/fonts/Anybody-latin-ext.woff2);
+  src:url(/fonts/Anybody-latin-ext-v4.woff2);
   font-weight:100 900;
   font-display:swap;
   unicode-range:U+100-130, U+132-148, U+14A-151, U+154-17E, U+20BA

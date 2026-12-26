@@ -71,6 +71,107 @@
     };
   }
 
+  // Borsa grafiği: karelerden mumlar. Yükselen `es`, düşen `renk`, ortalama çizgisi `murekkep`.
+  // Son mum imlecin yüksekliğini izler, imleç gezdikçe kapanır ve yenisi açılır; imleç durunca grafik de durur.
+  function grafik(el) {
+    var tuval = document.createElement('canvas'), c = tuval.getContext('2d'), izgara = document.createElement('canvas');
+    el.appendChild(tuval);
+    var en = 0, boy = 0, h = 0, satir = 0, mumlar = [], renkler = [], raf = 0, onceki = 0;
+    var hazir = false, istendi = false, acildi = false, basla = 0, hedef = null, sonHareket = 0, gecen = 0, kayma = 0, sira = 0;
+    var ACILIS = 1200, MUM = 380, GEN = 4, ORT = 5;
+    function yumusa(v) { v = kis(v, 0, 1); return v * v * (3 - 2 * v); }
+    // Her açılışta aynı grafik: rastgele değil, sayı dizisinden
+    function sayi(i) { return Math.abs(Math.sin(i * 127.1 + 11.7) * 43758.5453) % 1; }
+    function fitil(m, i) { m.ust = Math.max(m.ac, m.kapa) + 0.012 + 0.05 * sayi(i * 3 + 1); m.alt = Math.min(m.ac, m.kapa) - 0.012 - 0.05 * sayi(i * 3 + 2); return m; }
+    function kur() {
+      var n = Math.ceil(en / (h * GEN)) + 1, f = 0.24; mumlar = [];
+      for (var i = 0; i < n; i++) {
+        var yon = 0.24 + 0.52 * (i + 1) / n + 0.1 * Math.sin(i * 0.85), k = kis(yon + (sayi(i) - 0.5) * 0.13, 0.08, 0.92);
+        mumlar.push(fitil({ ac: f, kapa: k }, i)); f = k;
+      }
+    }
+    // Hücrenin ne kadarı dolu: kare o oranda büyür, mum bir hücreden öbürüne akar
+    function dolu(j, a, b) { return kis(Math.min(j + 1, b) - Math.max(j, a), 0, 1); }
+    function yer(p) { return (0.04 + 0.92 * (1 - kis(p, 0, 1))) * satir; }
+    function ciz(t) {
+      var yol = [new Path2D(), new Path2D(), new Path2D()], n = mumlar.length, bas = en - n * GEN * h + h + kayma;
+      var acilis = azalt.matches ? 1 : !acildi ? 0 : basla ? (t - basla) / ACILIS : 1;
+      function kareCiz(y, sol, j, b) { var s = h * b; if (s > 0.3) y.rect(sol + (h - s) / 2, j * h + (h - s) / 2, s, s); }
+      c.clearRect(0, 0, en, boy);
+      if (en) c.drawImage(izgara, 0, 0, en, boy);
+      mumlar.forEach(function (m, i) {
+        var g = yumusa((acilis * 1.3 - i / n) / 0.3); if (!g) return;
+        var sol = bas + i * GEN * h, orta = yer((m.ac + m.kapa) / 2), y = yol[m.kapa >= m.ac ? 1 : 0];
+        function ac(v) { return orta + (v - orta) * g; }
+        var a = ac(yer(Math.max(m.ac, m.kapa))), b = ac(yer(Math.min(m.ac, m.kapa))), ust = ac(yer(m.ust)), alt = ac(yer(m.alt));
+        if (b - a < 1) { var o = (a + b) / 2; a = o - 0.5; b = o + 0.5; }
+        for (var j = Math.max(0, Math.floor(ust)); j < Math.min(satir, Math.ceil(alt)); j++) {
+          var govde = dolu(j, a, b);
+          for (var k = 0; k < 3; k++) kareCiz(y, sol + k * h, j, Math.max(0.9 * Math.sqrt(govde), k === 1 ? 0.42 * dolu(j, ust, alt) : 0));
+        }
+      });
+      // Hareketli ortalama
+      var onc = null;
+      mumlar.forEach(function (m, i) {
+        if (i < ORT - 1 || acilis * 1.3 - i / n < 0.3) return;
+        var o = 0; for (var k = 0; k < ORT; k++) o += mumlar[i - k].kapa / ORT;
+        if (onc !== null) for (k = 0; k < GEN; k++) kareCiz(yol[2], bas + ((i - 1) * GEN + 1 + k) * h, Math.floor(yer(onc + (o - onc) * k / GEN)), 0.5);
+        onc = o;
+      });
+      yol.forEach(function (y, i) { c.fillStyle = renkler[i]; c.fill(y); });
+    }
+    function boyutla() {
+      var d = window.devicePixelRatio || 1, s = getComputedStyle(el);
+      en = el.clientWidth; boy = el.clientHeight; if (!en || !boy) return;
+      h = Math.max(7, en / 76); satir = Math.floor(boy / h); h = boy / satir;
+      renkler = ['--renk', '--es', '--murekkep', '--cizgi'].map(function (ad) { return s.getPropertyValue(ad); });
+      tuval.width = izgara.width = Math.round(en * d); tuval.height = izgara.height = Math.round(boy * d);
+      c.setTransform(d, 0, 0, d, 0, 0);
+      // Arkadaki nokta ızgarası bir kez çizilir
+      var z = izgara.getContext('2d'); z.setTransform(d, 0, 0, d, 0, 0); z.fillStyle = renkler[3];
+      for (var x = en - h * GEN / 2; x > 0; x -= h * GEN) for (var j = 0.5; j < satir; j += GEN) z.fillRect(x - 1, j * h - 1, 2, 2);
+      kayma = 0; kur(); ciz(performance.now());
+    }
+    function kare(t) {
+      raf = 0;
+      var dt = onceki ? Math.min(50, t - onceki) : 16, surer = false, son = mumlar[mumlar.length - 1];
+      onceki = t;
+      if (basla) { if (t - basla > ACILIS) basla = 0; surer = true; }
+      else if (hedef !== null) {
+        var fark = hedef - son.kapa, gezer = t - sonHareket < 160;
+        if (Math.abs(fark) > 0.002) { son.kapa += fark * (1 - Math.exp(-dt / 90)); surer = true; }
+        son.ust = Math.max(son.ust, son.kapa); son.alt = Math.min(son.alt, son.kapa);
+        if (gezer) { gecen += dt; surer = true; }
+        if (gecen > MUM) {
+          gecen = 0; kayma += GEN * h; fitil(son, sira++); mumlar.shift();
+          mumlar.push({ ac: son.kapa, kapa: son.kapa, ust: son.kapa + 0.01, alt: son.kapa - 0.01 });
+        }
+      }
+      if (kayma > 0.3) { kayma *= Math.exp(-dt / 90); surer = true; } else kayma = 0;
+      ciz(t);
+      if (surer) raf = requestAnimationFrame(kare); else onceki = 0;
+    }
+    function uyan() { if (!raf) raf = requestAnimationFrame(kare); }
+    function ac() { if (acildi || !hazir || !istendi) return; acildi = true; basla = performance.now(); uyan(); }
+    // Baştan çizer
+    function yenile() { if (azalt.matches || !acildi) return; hedef = null; kayma = 0; kur(); basla = performance.now(); uyan(); }
+    function izle(e) {
+      if (azalt.matches || !acildi) return;
+      var r = el.getBoundingClientRect();
+      hedef = kis(1 - ((e.clientY - r.top) / r.height - 0.04) / 0.92, 0.02, 0.98); sonHareket = performance.now(); uyan();
+    }
+    (el.closest('.pf-bolum') || el).addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') izle(e); });
+    // Parmak: grafiğe dokun veya yana sürükle, dikey kaydırma sayfada kalır
+    ['pointerdown', 'pointermove'].forEach(function (ad) { el.addEventListener(ad, function (e) { if (e.pointerType !== 'mouse') izle(e); }); });
+    azalt.addEventListener('change', function () { hedef = null; uyan(); });
+    if (window.ResizeObserver) new ResizeObserver(function () { if (Math.abs(el.clientWidth - en) > 1 || !dokunmatik.matches && Math.abs(el.clientHeight - boy) > 1) boyutla(); }).observe(el);
+    boyutla();
+    // Açılış perdesiyle birlikte başlar
+    var kalkti = function () { hazir = true; ac(); };
+    if (document.fonts) document.fonts.load('800 100px Anybody').then(kalkti, kalkti); else kalkti();
+    return { dalga: yenile, yuksel: yenile, goster: function () { istendi = true; ac(); } };
+  }
+
   // Dev yazı: harf genişliği (50-150) imlece veya parmağa göre dağılır.
   // Satırın toplam genişliği hep aynıdır: bir harf genişlerken diğerleri tam o kadar daralır.
   function devYazi(el) {
@@ -86,10 +187,8 @@
       var dizi = Array.from(yazi).map(function (h, i) {
         var sp = document.createElement('span');
         sp.textContent = h; grup.appendChild(sp);
-        var o = { el: sp, s: s, i: i, w: 50, h: 50, en: [], ust: 150, dinlen: 0 };
-        // Yazı tipinin kusuru: 105'ten geniş i harfinin noktası bozulur
-        if (h === 'i') o.ust = 100;
-        o.dinlen = Math.min(o.ust, Math.round(98 + 44 * Math.sin(i * 1.7 + s * 2.4 + 0.6)));
+        var o = { el: sp, s: s, i: i, w: 50, h: 50, en: [], dinlen: 0 };
+        o.dinlen = Math.round(98 + 44 * Math.sin(i * 1.7 + s * 2.4 + 0.6));
         o.el.style.setProperty('--w', o.dinlen);
         harfler.push(o); return o;
       });
@@ -110,10 +209,10 @@
       for (var n = 0; n < 16; n++) {
         d = (alt + ust) / 2;
         var t = 0;
-        for (var i = 0; i < dizi.length; i++) t += enAl(dizi[i], kis(ham[i] + d, 50, dizi[i].ust));
+        for (var i = 0; i < dizi.length; i++) t += enAl(dizi[i], kis(ham[i] + d, 50, 150));
         if (t > L) ust = d; else alt = d;
       }
-      return ham.map(function (h, i) { return kis(h + d, 50, dizi[i].ust); });
+      return ham.map(function (h) { return kis(h + d, 50, 150); });
     }
     // Tam sayı: tarayıcı her küsuratlı genişlik için yeni font üretir, tam sayılar önbellekten gelir
     function yaz(o, w) { w = Math.round(w); if (w !== o.yazili) { o.yazili = w; o.el.style.setProperty('--w', w); } }
@@ -137,9 +236,8 @@
       // Telefonda adres çubuğu yüksekliği değiştirir; yalnızca en değişince yeniden boyutlan
       if (!zorla && Math.abs(en - sonEn) < 1 && (dokunmatik.matches || Math.abs(ust - sonBoy) < 1)) return;
       sonEn = en; sonBoy = ust;
-      var dar = en < 728, h1 = el.tagName === 'H1';
       var L = Math.max.apply(null, gruplar.map(function (g) { return g.L; }));
-      boy = Math.min(en * (dar && h1 ? 0.96 : 0.86) / L, ust * (h1 ? 0.62 : 0.48) / gruplar.length);
+      boy = Math.min(en * 0.86 / L, ust * 0.48 / gruplar.length);
       el.style.fontSize = boy.toFixed(2) + 'px';
       if (azalt.matches) { dinlen(); return; }
       if (!gorundu) { harfler.forEach(function (o) { yaz(o, 50); }); return; }
@@ -412,6 +510,7 @@
       b.appendChild(p);
     });
     var devler = Array.from(kok.querySelectorAll('[data-esne]')).map(function (el) { return { el: el, api: devYazi(el) }; });
+    kok.querySelectorAll('[data-grafik]').forEach(function (el) { devler.push({ el: el, api: grafik(el) }); });
     var seritler = Array.from(kok.querySelectorAll('.pf-serit')).map(function (el) { return { el: el, api: serit(el) }; });
     var satirlar = Array.from(kok.querySelectorAll('.pf-is'));
     var foto = kok.querySelector('.pf-foto');
@@ -428,7 +527,7 @@
         if (!g.target.classList.contains('pf-serit')) goz.unobserve(g.target);
       });
     }, { root: kaydiran, rootMargin: '0px', threshold: 0.05 });
-    kok.querySelectorAll('[data-gir],[data-esne],.pf-serit').forEach(function (el) { goz.observe(el); });
+    kok.querySelectorAll('[data-gir],[data-esne],[data-grafik],.pf-serit').forEach(function (el) { goz.observe(el); });
 
     var onceki = kaydiran ? kaydiran.scrollTop : window.scrollY, bekliyor = false;
     var PAY = [0, 0.18, 0.06, 0.28, 0.12];

@@ -49,10 +49,11 @@ Renkler düz ve dolu bloklar olarak girer. Gradyan, gölge ve yarı saydam renk 
 ## Yazı
 
 - Başlıklar Anybody ile, gerisi Hanken Grotesk ile yazılır.
-- Anybody'nin harf genişliği değişir. Genişliği 50 ile 150 arasında tam sayı ver; hareket eden yazıda `--gen` değişkenini kullan. Küsuratlı değer her karede yeni font ürettirir ve sayfayı takar. Küçük “i” harfini 105'ten geniş yapma, yazı tipinde noktası bozuluyor.
+- Anybody'nin harf genişliği değişir. Genişliği 50 ile 150 arasında tam sayı ver; hareket eden yazıda `--gen` değişkenini kullan. Küsuratlı değer her karede yeni font ürettirir ve sayfayı takar. `public/fonts` içindeki `-v4` dosyalarında “i” ve “İ” harflerinin noktası düzeltildi (aslında genişleyince bozuluyor); yazı tipini aslıyla değiştirme.
 - Dar harf dinlenen, geniş harf seçili demektir. Menüde, düğmede ve proje adında bu anlam aynıdır.
-- `dev` stilini sayfada iki kez kullan: Giriş'teki isim ve İletişim'deki çağrı.
+- `dev` stilini sayfada bir kez kullan: İletişim'deki çağrı. Giriş'te onun yerini borsa grafiği tutar; isim yanında düz başlıktır.
 - Dev yazının yanındaki blok düz renk değil kare dokusudur (`kareler`): harflerin yanında dolu, uzaklaştıkça küçülür, imlecin altında tersine döner. Bölümün iki renginden başkasını kullanmaz.
+- Giriş'teki borsa grafiği (`grafik`) aynı kare dokusundan çizilir: yükselen mum `kobalt`, düşen `nar`, ortalama çizgisi `murekkep`. Açılışta soldan sağa çizilir. Son mum imlecin veya parmağın yüksekliğini izler; hareket sürdükçe yeni mum açılır, durunca grafik de durur. Veri gerçek değildir.
 - Tamamı büyük harfle yazma. İ, ı, ğ ve ş harflerini olduğu gibi bırak.
 
 ## Hareket
@@ -61,7 +62,7 @@ Beş hareket var, yenisini eklemeden önce bunlardan birini kullan.
 
 | Hareket | Nerede | Ne zaman |
 | --- | --- | --- |
-| Esneme | İsim, başlıklar, menü, düğme, proje adı | Açılışta, imleçle veya parmakla |
+| Esneme | Başlıklar, menü, düğme, proje adı | Açılışta, imleçle veya parmakla |
 | Perde | Her bölümün üst kenarı | Kaydırdıkça renkli sütunlar yukarı çekilir |
 | Dolma | Düğme, proje satırı, boyanan kelime | Üzerine gelince veya görününce |
 | Yükselme | Bölüm içeriği | İlk göründüğünde bir kez, `ara` gecikmesiyle sırayla |
@@ -82,7 +83,7 @@ Beş hareket var, yenisini eklemeden önce bunlardan birini kullan.
   - `ters` yazınca veya beşinci blok tıklamasında başlıklar tersten yazılır.
   - `simit` yazınca imlecin bloğu simit olur. Yuvarlak köşenin tek istisnası budur.
   - Sayfa sonunda kaydırmakta ısrar edince “Bana yaz” kısa süre “Hadi yaz” olur (`data-israr`, harf sayısı `data-esne` ile aynı olmalı).
-  - Fare 20 saniye durunca harfler bir kez dalgalanır.
+  - Fare 20 saniye durunca harfler bir kez dalgalanır ve grafik baştan çizilir.
 
 ## Yerleşim
 
@@ -106,5 +107,5 @@ Beş hareket var, yenisini eklemeden önce bunlardan birini kullan.
 
 ## Simgeler ve logo
 
-Tek istisna İletişim'deki sosyal hesap logolarıdır: tek renk, yazıyla aynı renkte, `src/app/portfolyo/logolar.ts` içinde. Bunun dışında simge seti ve logo yok; gerektiğinde yazı veya düz renk bloğu kullan. İsim `dev` stiliyle düz yazılır ve logonun yerini tutar.
+Tek istisna İletişim'deki sosyal hesap logolarıdır: tek renk, yazıyla aynı renkte, `src/app/portfolyo/logolar.ts` içinde. Bunun dışında simge seti ve logo yok; gerektiğinde yazı veya düz renk bloğu kullan. Menüde ve tarayıcı sekmesinde “simittin” yazar, logonun yerini o tutar.
 

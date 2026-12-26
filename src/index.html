@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <!--meta-->
-  <title>simittin.com</title>
+  <title>simittin</title>
   <meta name="description" content="Kişisel portfolyo.">
   <!--/meta-->
   <base href="/">
@@ -18,8 +18,8 @@
     if (!location.pathname.startsWith('/admin')) {
       // Yenileyince kaldığı yerden değil en üstten açılır
       history.scrollRestoration = 'manual';
-      // Dev isim bu yazı tipi inmeden çizilemez; CSS'in keşfetmesini bekleme
-      document.head.insertAdjacentHTML('beforeend', '<link rel="preload" href="fonts/Anybody-latin.woff2" as="font" type="font/woff2" crossorigin>');
+      // Açılış perdesi bu yazı tipini bekler; CSS'in keşfetmesini bekleme
+      document.head.insertAdjacentHTML('beforeend', '<link rel="preload" href="fonts/Anybody-latin-v4.woff2" as="font" type="font/woff2" crossorigin>');
       document.body.insertAdjacentHTML('beforeend', '<div class="pf-acilis" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>');
       // Yayında arka uç içeriği sayfaya gömer (Sayfa.cs); geliştirirken istekle alınır
       var gomulu = document.getElementById('icerik');

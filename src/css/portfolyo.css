@@ -57,9 +57,10 @@
 
 /* İlk görünüş: yalnızca script çalışınca gizlenir */
 .pf-js [data-gir]{opacity:0;transform:translateY(40px);transition:opacity var(--sure-uzun) var(--egri),transform var(--sure-uzun) var(--egri);transition-delay:calc(var(--sira,0)*var(--ara))}
-.pf-js h2[data-gir]{--gen:50;transition:opacity var(--sure-uzun) var(--egri),transform var(--sure-uzun) var(--egri),--gen var(--sure-uzun) var(--egri)}
+.pf-js :is(h1,h2)[data-gir]{--gen:50;transition:opacity var(--sure-uzun) var(--egri),transform var(--sure-uzun) var(--egri),--gen var(--sure-uzun) var(--egri)}
 .pf-js [data-gir].geldi{opacity:1;transform:none}
 .pf-js h2[data-gir].geldi{--gen:100}
+.pf-js h1[data-gir].geldi{--gen:85}
 
 /* Dev yazı: harfler ve blok aynı satırı paylaşır */
 .pf-dev{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;font:800 160px/.95 var(--font-baslik);letter-spacing:-.02em}
@@ -70,10 +71,14 @@
 .pf-dev .blok canvas{position:absolute;inset:0;width:100%;height:100%}
 
 /* Giriş */
-.pf-giris{display:flex;flex-direction:column;justify-content:space-between;gap:var(--bosluk-4);padding-top:var(--bosluk-3);padding-bottom:var(--bosluk-3)}
-.pf-giris .alt{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--bosluk-3);flex-wrap:wrap}
-.pf-giris .alt p{max-width:34ch;font-size:clamp(18px,2.2cqi,24px);line-height:1.4}
-.pf-giris .alt div{display:flex;gap:var(--bosluk-2);flex-wrap:wrap}
+.pf-giris{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:var(--bosluk-3);padding-top:var(--bosluk-3);padding-bottom:var(--bosluk-3)}
+.pf-giris h1{font:800 clamp(40px,6.6cqi,112px)/1 var(--font-baslik);letter-spacing:-.02em;--gen:85;overflow-wrap:anywhere}
+.pf-giris h1 span{display:block}
+.pf-giris p{max-width:34ch;margin-top:var(--bosluk-3);font-size:clamp(18px,2.2cqi,24px);line-height:1.4}
+.pf-giris .dugmeler{display:flex;gap:var(--bosluk-2);flex-wrap:wrap;margin-top:var(--bosluk-3)}
+/* Karelerden borsa grafiği */
+.pf-grafik{order:1;align-self:center;position:relative;width:48cqi;height:calc(var(--pf-h,100svh) - 64px);touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+.pf-grafik canvas{position:absolute;inset:0;width:100%;height:100%}
 
 /* Şerit */
 .pf-serit{overflow:hidden;padding:var(--bosluk-3) 0;background:var(--zemin);color:var(--murekkep)}
@@ -134,8 +139,8 @@
 
 /* Sürpriz: başlıklar tersten yazılır, gövde metni okunur kalır */
 .pf-ters .harfler{flex-direction:row-reverse}
-.pf-ters h2:not(.pf-dev),.pf-ters .isim,.pf-ters .pf-esnek>span{direction:rtl;unicode-bidi:bidi-override}
-.pf-ters h2:not(.pf-dev),.pf-ters .isim,.pf-ters .pf-sosyal .pf-esnek>span{text-align:left}
+.pf-ters h1 span,.pf-ters h2:not(.pf-dev),.pf-ters .isim,.pf-ters .pf-esnek>span{direction:rtl;unicode-bidi:bidi-override}
+.pf-ters h1 span,.pf-ters h2:not(.pf-dev),.pf-ters .isim,.pf-ters .pf-sosyal .pf-esnek>span{text-align:left}
 
 /* Sürpriz: imlecin bloğu simit olur */
 .pf-simit .pf-imlec:not(.yazili) .kutu span{position:relative;overflow:visible;min-width:36px;max-width:36px;height:36px;border:11px solid var(--imlec,var(--limon));border-radius:50%;background:none}
@@ -156,7 +161,7 @@
 .pf-fare .pf-sosyal :is(a,button):hover .pf-esnek>span,.pf-sosyal :is(a,button):focus-visible .pf-esnek>span{--gen:125}
 
 /* font kısaltması genişliği sıfırladığı için bu kural onlardan sonra gelir */
-.pf-esnek>span,.pf-esnek::after,.pf-bolum h2:not(.pf-dev),.pf-is .isim,.pf-posta>a:first-child{font-variation-settings:"wdth" var(--gen)}
+.pf-esnek>span,.pf-esnek::after,.pf-bolum h1,.pf-bolum h2:not(.pf-dev),.pf-is .isim,.pf-posta>a:first-child{font-variation-settings:"wdth" var(--gen)}
 
 /* Dar ekranda ve dikey tablette kare dokusu yazının altına iner */
 @media (max-width:760px),(max-width:900px) and (orientation:portrait){
@@ -172,7 +177,10 @@
  .pf-menu .pf-esnek>span{--gen:65}
  .pf-menu .pf-esnek::after,.pf-fare .pf-menu li a:hover .pf-esnek>span,.pf-menu li a[aria-current] .pf-esnek>span{--gen:95}
  .pf-bolum{padding:var(--bosluk-4) var(--bosluk-2)}
- .pf-giris{padding-top:var(--bosluk-3);padding-bottom:var(--bosluk-3)}
+ .pf-giris{grid-template-columns:minmax(0,1fr);align-content:space-between;padding-top:var(--bosluk-2);padding-bottom:var(--bosluk-3)}
+ .pf-giris h1{font-size:clamp(40px,14cqi,80px)}
+ .pf-giris p{margin-top:var(--bosluk-2)}
+ .pf-grafik{order:0;width:100%;height:calc(var(--pf-h,100svh)*.44)}
  .pf-giris .pf-dugme{padding:0 var(--bosluk-2)}
  .pf-bolum h2:not(.pf-dev){margin-bottom:var(--bosluk-3)}
  .pf-ben .duzen{grid-template-columns:minmax(0,1fr)}
@@ -188,6 +196,7 @@
  .pf *,.pf *::before,.pf *::after{transition:none!important;animation:none!important}
  .pf-js [data-gir]{opacity:1;transform:none}
  .pf-js h2[data-gir]{--gen:100}
+ .pf-js h1[data-gir]{--gen:85}
  .pf-ben mark{background-size:100% 100%;color:var(--renk-ustu-koyu)}
  .pf-perde{display:none}
  .pf-dugme:active{transform:none}

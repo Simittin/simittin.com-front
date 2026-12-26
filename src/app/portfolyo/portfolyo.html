@@ -1,6 +1,6 @@
 <main class="pf" data-theme="siyah">
   <nav class="pf-menu" aria-label="Bölümler">
-    <a class="ad" href="#giris">{{ icerik.ad }} {{ icerik.soyad }}</a>
+    <a class="ad" href="#giris">simittin</a>
     <ul>
       <li><a href="#giris"><span class="pf-esnek" data-yazi="Giriş"><span>Giriş</span></span></a></li>
       <li><a href="#ben"><span class="pf-esnek" data-yazi="Ben kimim"><span>Ben kimim</span></span></a></li>
@@ -13,10 +13,11 @@
   </nav>
 
   <section class="pf-bolum pf-giris" id="giris" data-theme="siyah" data-perdesiz>
-    <h1 class="pf-dev" [attr.data-esne]="icerik.ad + '|' + icerik.soyad">{{ icerik.ad }} {{ icerik.soyad }}</h1>
-    <div class="alt">
-      <p data-gir>{{ icerik.tanitim }}</p>
-      <div data-gir style="--sira:2">
+    <div class="pf-grafik" data-grafik aria-hidden="true"></div>
+    <div class="soz">
+      <h1 data-gir><span>{{ icerik.ad }}</span>&ngsp;<span>{{ icerik.soyad }}</span></h1>
+      <p data-gir style="--sira:1">{{ icerik.tanitim }}</p>
+      <div class="dugmeler" data-gir style="--sira:2">
         <a class="pf-dugme" href="#isler"><span class="pf-esnek" data-yazi="İşlerimi gör"><span>İşlerimi gör</span></span></a>
         <a class="pf-dugme cizgili" href="#iletisim"><span class="pf-esnek" data-yazi="Bana yaz"><span>Bana yaz</span></span></a>
       </div>
