@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <!--meta-->
+  <title>simittin</title>
+  <meta name="description" content="Kişisel portfolyo.">
+  <!--/meta-->
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    // Açılış perdesi bu yazı tiplerini bekler. Betik CSS'ten önce durur, yoksa indirme CSS'in inmesini bekler.
+    if (!location.pathname.startsWith('/admin')) ['latin', 'turkce'].forEach(function (d) {
+      document.head.insertAdjacentHTML('beforeend', '<link rel="preload" href="/fonts/Anybody-' + d + '-v4.woff2" as="font" type="font/woff2" crossorigin>');
+    });
+  </script>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="styles-A6OCGCJX.css"></head>
+<body>
+  <script>
+    // Site: açılış perdesi ilk karede görünür, içerik kod yüklenirken hazırlanır. Admin'de ikisi de yok.
+    document.documentElement.className = 'js';
+    if (!location.pathname.startsWith('/admin')) {
+      // Yenileyince kaldığı yerden değil en üstten açılır
+      history.scrollRestoration = 'manual';
+      document.body.insertAdjacentHTML('beforeend', '<div class="pf-acilis" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>');
+      // Yayında arka uç içeriği sayfaya gömer (Sayfa.cs); geliştirirken istekle alınır
+      var gomulu = document.getElementById('icerik');
+      var icerikIstegi = gomulu ? Promise.resolve(JSON.parse(gomulu.textContent)) : fetch('/api/icerik').then(function (r) { if (!r.ok) throw new Error('icerik ' + r.status); return r.json(); });
+    }
+  </script>
+  <app-root></app-root>
+<link rel="modulepreload" href="chunk-PYP4ZK25.js"><script src="scripts-TUT75SJ6.js" defer></script><script src="main-RIAHMX5H.js" type="module"></script></body>
+</html>
