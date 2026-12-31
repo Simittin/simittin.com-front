@@ -1,8 +1,4 @@
-# main'e her push'ta derler. Sunucu ayarları girilmişse ardından yayınlar.
-# Repo ayarları > Secrets and variables > Actions:
-#   Variables: SUNUCU          kullanici@adres
-#   Secrets:   SUNUCU_ANAHTAR  yayın için ayrılmış SSH özel anahtarı
-#              SUNUCU_KIMLIK   "ssh-keyscan adres" çıktısı
+# main'e her push'ta derler, derlenen dosyaları yayin dalına koyar. Plesk o dalı sunucuya çeker.
 name: Yayınla
 on:
   push:
@@ -10,7 +6,7 @@ on:
   pull_request:
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: yayinla-${{ github.ref }}
 jobs:
@@ -24,14 +20,18 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - name: Sunucuya gönder
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.SUNUCU != ''
+      - name: yayin dalına koy
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
-          SUNUCU: ${{ vars.SUNUCU }}
-          ANAHTAR: ${{ secrets.SUNUCU_ANAHTAR }}
-          KIMLIK: ${{ secrets.SUNUCU_KIMLIK }}
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
         run: |
-          install -d -m 700 ~/.ssh
-          (umask 077; echo "$ANAHTAR" > ~/.ssh/id_ed25519)
-          echo "$KIMLIK" > ~/.ssh/known_hosts
-          rsync -rlt --delay-updates --delete-after dist/simittin-front/browser/ "$SUNUCU:/srv/simittin/site/"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/yayin-index"
+          git --work-tree=dist/simittin-front/browser add -Af .
+          # İlk yayında dal henüz yoktur
+          onceki=$(git ls-remote origin refs/heads/yayin | cut -f1)
+          if [ -n "$onceki" ]; then git fetch -q --depth 1 origin yayin; fi
+          yeni=$(git commit-tree "$(git write-tree)" ${onceki:+-p "$onceki"} -m "$GITHUB_SHA")
+          git push origin "$yeni:refs/heads/yayin"

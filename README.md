@@ -14,7 +14,7 @@ npm start
 - Site: http://localhost:4200
 - Admin: http://localhost:4200/admin
 
-`npm run build` yayın dosyalarını `dist/simittin-front/browser` klasörüne yazar. Yayında bu klasörü arka uç sunar (`Site` ayarı). `main` dalına her push'ta GitHub Actions derler; sunucu ayarları girilince yayınlar da (`.github/workflows/yayinla.yml`).
+`npm run build` yayın dosyalarını `dist/simittin-front/browser` klasörüne yazar. Yayında bu klasörü arka uç sunar (`Site` ayarı). `main` dalına her push'ta GitHub Actions derler ve bu klasörü `yayin` dalına koyar (`.github/workflows/yayinla.yml`); Plesk o dalı sunucudaki `site` klasörüne çeker.
 
 ## Yapı
 
