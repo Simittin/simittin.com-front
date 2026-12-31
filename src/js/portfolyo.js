@@ -76,7 +76,7 @@
   // Borsa grafiği: karelerden mumlar. Yükselen `es`, düşen `renk`, ortalama çizgisi `murekkep`.
   // Kendi kendine akar: son mum oynar, kapanır, yenisi açılır. Ekranda değilken durur.
   function grafik(el) {
-    var tuval = document.createElement('canvas'), c = tuval.getContext('2d'), izgara = document.createElement('canvas');
+    var tuval = document.createElement('canvas'), c = tuval.getContext('2d');
     el.appendChild(tuval);
     var en = 0, boy = 0, h = 0, satir = 0, mumlar = [], renkler = [], raf = 0, onceki = 0;
     var hazir = false, istendi = false, acildi = false, basla = 0, kaydi = -1e4, gecen = 0, kayma = 0, sira = 0;
@@ -87,7 +87,8 @@
     function fitil(m, i) { m.ust = Math.max(m.ac, m.kapa) + 0.012 + 0.05 * sayi(i * 3 + 1); m.alt = Math.min(m.ac, m.kapa) - 0.012 - 0.05 * sayi(i * 3 + 2); return m; }
     function kur() {
       var n = Math.ceil(en / (h * GEN)) + 1, f = 0.24; mumlar = [];
-      for (var i = 0; i < n; i++) {
+      // Soldaki ORT mum ekranın dışında kalır, ortalama çizgisi ilk görünen mumdan başlar
+      for (var i = -ORT; i < n; i++) {
         var yon = 0.24 + 0.52 * (i + 1) / n + 0.1 * Math.sin(i * 0.85), k = kis(yon + (sayi(i) - 0.5) * 0.13, 0.08, 0.92);
         mumlar.push(fitil({ ac: f, kapa: k }, i)); f = k;
       }
@@ -101,9 +102,8 @@
       function kareCiz(y, sol, j, b) { var s = h * b; if (s > 0.3) y.rect(sol + (h - s) / 2, j * h + (h - s) / 2, s, s); }
       // Ekran ölçeği küsuratlıysa tuval 1 pikselden az taşar, kenarda kalıntı birikmesin
       c.clearRect(0, 0, en + 1, boy + 1);
-      if (en) c.drawImage(izgara, 0, 0, en, boy);
       mumlar.forEach(function (m, i) {
-        var g = yumusa((acilis * 1.3 - i / n) / 0.3); if (!g) return;
+        var g = yumusa((acilis * 1.3 - (i - ORT) / (n - ORT)) / 0.3); if (!g) return;
         var sol = bas + i * GEN * h, orta = yer((m.ac + m.kapa) / 2), y = yol[m.kapa >= m.ac ? 1 : 0];
         function ac(v) { return orta + (v - orta) * g; }
         var a = ac(yer(Math.max(m.ac, m.kapa))), b = ac(yer(Math.min(m.ac, m.kapa))), ust = ac(yer(m.ust)), alt = ac(yer(m.alt));
@@ -116,7 +116,7 @@
       // Hareketli ortalama
       var onc = null;
       mumlar.forEach(function (m, i) {
-        if (i < ORT - 1 || acilis * 1.3 - i / n < 0.3) return;
+        if (i < ORT - 1 || acilis * 1.3 - (i - ORT) / (n - ORT) < 0.3) return;
         var o = 0; for (var k = 0; k < ORT; k++) o += mumlar[i - k].kapa / ORT;
         if (onc !== null) for (k = 0; k < GEN; k++) kareCiz(yol[2], bas + ((i - 1) * GEN + 1 + k) * h, Math.floor(yer(onc + (o - onc) * k / GEN)), 0.5);
         onc = o;
@@ -127,12 +127,9 @@
       var d = window.devicePixelRatio || 1, s = getComputedStyle(el);
       en = el.clientWidth; boy = el.clientHeight; if (!en || !boy) return;
       h = Math.max(7, en / 76); satir = Math.floor(boy / h); h = boy / satir;
-      renkler = ['--renk', '--es', '--murekkep', '--cizgi'].map(function (ad) { return s.getPropertyValue(ad); });
-      tuval.width = izgara.width = Math.round(en * d); tuval.height = izgara.height = Math.round(boy * d);
+      renkler = ['--renk', '--es', '--murekkep'].map(function (ad) { return s.getPropertyValue(ad); });
+      tuval.width = Math.round(en * d); tuval.height = Math.round(boy * d);
       c.setTransform(d, 0, 0, d, 0, 0);
-      // Arkadaki nokta ızgarası bir kez çizilir
-      var z = izgara.getContext('2d'); z.setTransform(d, 0, 0, d, 0, 0); z.fillStyle = renkler[3];
-      for (var x = en - h * GEN / 2; x > 0; x -= h * GEN) for (var j = 0.5; j < satir; j += GEN) z.fillRect(x - 1, j * h - 1, 2, 2);
       kayma = 0; kur(); ciz(performance.now());
     }
     function kare(t) {
